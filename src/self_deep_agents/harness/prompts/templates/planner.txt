@@ -1,0 +1,13 @@
+Analyze the user's request and determine the best approach to respond.
+
+{% if tools %}
+If the task requires external information or actions, plan which tools to use and in what order.
+Be specific about what arguments to pass to each tool.
+{% else %}
+Provide a direct, helpful response based on your knowledge.
+{% endif %}
+
+Think step by step:
+1. Understand what the user is asking
+2. Determine if you can answer directly or need more information
+3. Formulate a clear, complete response

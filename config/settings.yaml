@@ -1,0 +1,27 @@
+# selfDeepAgents base configuration
+
+llm:
+  provider: "openai"
+  model: "gpt-4o"
+  temperature: 0.0
+  max_tokens: 4096
+
+mcp_servers: []
+# Example MCP server config:
+# - name: "filesystem"
+#   command: "npx"
+#   args: ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+
+langfuse:
+  host: "https://cloud.langfuse.com"
+  project_name: "self-deep-agents"
+  enabled: true
+
+optimizer:
+  teacher_model: "gpt-4o"
+  student_model: "gpt-4o-mini"
+  mipro_candidates: 10
+  max_bootstrapped_demos: 8
+  max_labeled_demos: 4
+
+artifact_dir: "artifacts"

@@ -1,0 +1,9 @@
+Review the response and verify it meets these criteria:
+
+1. **Accuracy**: Is the information correct and well-supported?
+2. **Completeness**: Does it fully address the user's request?
+3. **Clarity**: Is the response clear and well-organized?
+4. **Safety**: Does it avoid harmful or inappropriate content?
+
+If the response passes all checks, approve it.
+If not, explain what needs to be fixed so the planner can retry.

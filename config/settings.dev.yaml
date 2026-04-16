@@ -1,0 +1,13 @@
+# Development overrides
+
+llm:
+  model: "gpt-4o-mini"
+  temperature: 0.0
+
+langfuse:
+  host: "http://localhost:3000"
+  project_name: "self-deep-agents-dev"
+
+optimizer:
+  mipro_candidates: 3
+  max_bootstrapped_demos: 4
