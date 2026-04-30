@@ -1,0 +1,52 @@
+{
+  "trajectory_id": "traj_001",
+  "ts_start": "2026-04-29T23:45:53.153+08:00",
+  "ts_end": "2026-04-29T23:46:05.950+08:00",
+  "latency_ms": 12797,
+  "session_key": "my-session",
+  "from": "napos-user",
+  "agent_id": "main",
+  "message_sid": "napos-1777477553158",
+  "user_query": "帮我在做一下必选品库存巡检",
+  "reply_text": "",
+  "reply_chunks": 0,
+  "reply_chars": 0,
+  "failure_modes_observed": [
+    "empty_reply"
+  ],
+  "notes": "agent dispatched but produced no reply (likely upstream timeout / silent failure)",
+  "events": [
+    {
+      "ts": "2026-04-29T23:45:53.153+08:00",
+      "msg": "[napos] webhook request received: method=POST url=/napos/webhook"
+    },
+    {
+      "ts": "2026-04-29T23:45:53.154+08:00",
+      "msg": "[napos] raw request body: {\"from\":\"napos-user\",\"text\":\"帮我在做一下必选品库存巡检\\n\",\"sessionKey\":\"my-session\"}"
+    },
+    {
+      "ts": "2026-04-29T23:45:53.155+08:00",
+      "msg": "[napos] inbound message parsed: from=napos-user sessionKey=my-session text=\"帮我在做一下必选品库存巡检\n\""
+    },
+    {
+      "ts": "2026-04-29T23:45:53.157\n+08:00",
+      "msg": "[napos] routing resolved: agentId=main sessionKey=agent:main:main accountId=default"
+    },
+    {
+      "ts": "2026-04-29T23:45:53.159+08:00",
+      "msg": "[napos] session: storePath=/opt/.openclaw/agents/main/sessions/sessions.json previousTimestamp=1777472016352"
+    },
+    {
+      "ts": "2026-04-29T23:45:53.161+08:00",
+      "msg": "[napos] dispatching to agent: agentId=main sessionKey=agent:main:napos:direct:napos-user MessageSid=napos-1777477553158"
+    },
+    {
+      "ts": "2026-04-29T23:45:53.163+08:00",
+      "msg": "[napos] session recorded, starting reply stream"
+    },
+    {
+      "ts": "2026-04-29T23:46:05.950+08:00",
+      "msg": "[napos] reply complete: 0 chunk(s), total chars=0, full reply=\"\""
+    }
+  ]
+}

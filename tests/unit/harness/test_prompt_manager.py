@@ -68,3 +68,12 @@ def test_list_templates():
     assert "system" in templates
     assert "planner" in templates
     assert "verifier" in templates
+
+
+def test_set_inline_overrides_template():
+    """D2.4 seam: inject candidate SKILL.md text as the system prompt."""
+    pm = PromptManager()
+    pm.set_inline("system", "INLINE SKILL CONTENT")
+    assert pm.get_prompt("system") == "INLINE SKILL CONTENT"
+    # Listing should pick it up
+    assert "system" in pm.list_optimized()

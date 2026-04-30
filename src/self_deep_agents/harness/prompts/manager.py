@@ -62,11 +62,23 @@ class PromptManager:
             except (json.JSONDecodeError, KeyError) as e:
                 logger.warning("Failed to load artifact %s: %s", f, e)
 
+    def set_inline(self, name: str, text: str) -> None:
+        """Override a prompt with literal text (highest priority).
+
+        Same precedence as DSPy-optimized artifacts — the lookup in
+        `get_prompt` checks `_optimized` first, so any later
+        `load_artifacts` call would clobber this. Use this seam when a
+        runner needs to inject a candidate SKILL.md as the system prompt
+        for evaluation (Phase D2.4).
+        """
+        self._optimized[name] = text
+
     def get_prompt(self, name: str, **context: Any) -> str:
         """Get a prompt by name.
 
-        If a DSPy-optimized version exists for this node, return it.
-        Otherwise, render the Jinja2 template with the given context.
+        If a DSPy-optimized version (or `set_inline` override) exists for
+        this node, return it. Otherwise render the Jinja2 template with
+        the given context.
 
         Args:
             name: Template name (without .txt extension), e.g. "system", "planner".

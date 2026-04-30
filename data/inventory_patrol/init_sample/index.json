@@ -1,0 +1,42 @@
+[
+  {
+    "trajectory_id": "traj_001",
+    "ts_start": "2026-04-29T23:45:53.153+08:00",
+    "latency_ms": 12797,
+    "user_query": "帮我在做一下必选品库存巡检",
+    "reply_chars": 0,
+    "failure_modes_observed": [
+      "empty_reply"
+    ],
+    "notes": "agent dispatched but produced no reply (likely upstream timeout / silent failure)"
+  },
+  {
+    "trajectory_id": "traj_002",
+    "ts_start": "2026-04-29T23:53:43.848+08:00",
+    "latency_ms": 17949,
+    "user_query": "再做一下我的\n必选品库存巡检",
+    "reply_chars": 0,
+    "failure_modes_observed": [
+      "empty_reply"
+    ],
+    "notes": "agent dispatched but produced no reply (likely upstream timeout / silent failure)"
+  },
+  {
+    "trajectory_id": "traj_003",
+    "ts_start": "2026-04-30T00:02:16.483+08:00",
+    "latency_ms": 13433,
+    "user_query": "重新巡检我的必选品库存",
+    "reply_chars": 96,
+    "failure_modes_observed": [],
+    "notes": "alert path triggered"
+  },
+  {
+    "trajectory_id": "traj_004",
+    "ts_start": "2026-04-30T00:03:26.349+08:00",
+    "latency_ms": 10848,
+    "user_query": "更新了必选品商品，重新巡检我的必选品",
+    "reply_chars": 43,
+    "failure_modes_observed": [],
+    "notes": "REQUIRED group exists but empty → skill correctly aborted (edge case)"
+  }
+]
