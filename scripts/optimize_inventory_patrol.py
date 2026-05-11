@@ -1,5 +1,14 @@
 """MIPROv2-driven SKILL.md optimizer for inventory_patrol (Phase E3).
 
+DEPRECATED (Phase F C7, 2026-05-11): the generic, skill-agnostic entrypoint
+`scripts/optimize_skill.py --skill-name inventory_patrol [...]` supersedes this
+script. It resolves the InventoryPatrolAdapter from the registry and runs the
+exact same MIPROv2 pipeline, plus produces verification HTML and supports
+sparse-sample auto-expansion. This file is kept as-is for backward compatibility
+with progress-doc command lines and existing unit tests; a `DeprecationWarning`
+is emitted at module import. No new flags or behavior changes will land here —
+extend `optimize_skill.py` (and the adapter) instead.
+
 Pipeline:
     splits = load_splits()                              # 50/25/25 stratified
     llm = _create_llm(AgentConfig().llm)                # ONE BaseChatModel
@@ -49,9 +58,18 @@ import asyncio
 import json
 import logging
 import sys
+import warnings
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
+
+warnings.warn(
+    "scripts/optimize_inventory_patrol.py is deprecated; use "
+    "`python scripts/optimize_skill.py --skill-name inventory_patrol ...` instead. "
+    "This shim is kept for back-compat and will be removed in a future phase.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 import dspy
 from dspy.teleprompt import MIPROv2

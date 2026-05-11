@@ -1,7 +1,7 @@
-"""F1 — three-way diff harness for inventory_patrol skill versions.
+"""F1 — N-way diff harness for skill versions (skill-agnostic).
 
-Inputs: per-version baseline reports written by `run_baseline_via_claude_cli.py`
-(or future `run_baseline.py`). Each is a JSON shaped:
+Inputs: per-version baseline reports written by `scripts/run_baseline.py`
+(or the legacy `run_baseline_via_claude_cli.py`). Each is a JSON shaped:
 
     {
         "version": "v0",
@@ -23,16 +23,24 @@ Inputs: per-version baseline reports written by `run_baseline_via_claude_cli.py`
 Output:
 - `<artifact-dir>/diff_summary.json` — point estimate + 95% bootstrap CI per
   metric per version, plus pairwise deltas and a verdict against the F3 hard
-  gate (recall ≥ 0.98 AND accuracy ≥ 0.98).
+  gate (recall ≥ 0.98 AND accuracy ≥ 0.98). Also includes per-version
+  `failure_attribution_by_archetype` (F4) when `--skill-name` resolves to a
+  registered adapter.
 - `<artifact-dir>/diff_summary.md` — same data rendered as a human-readable
   table, plus unified diffs between consecutive skill versions.
 
 Phase F bookkeeping (per progress doc):
-- F1: this file (skeleton; v1 slot wired but defaults to optional).
+- F1: this file. Skill-agnostic; pass `--skill-name <adapter>` to use a
+  specific adapter's archetype() classifier (default: inventory_patrol for
+  backward compat).
 - F2: unified diff embedded in the .md output.
-- F3: hard gate is **warn-only** at this stage — Phase F formal verification
-  will gate on it explicitly when the real eval set + v1 artifact land.
-- F4/F5: failure-mode and known-issue accounting are TODOs flagged in the md.
+- F3: hard gate is **warn-only** here — `optimize_skill.py` is the place
+  that gates ship/no-ship.
+- F4: per-row 2D failure-mode accounting via `(classification, archetype)`
+  matrix in the markdown + JSON. Cross-version clustering lives separately
+  in `scripts/cluster_failure_modes.py`.
+- F5: known-issue annotation deferred — needs real-trace incidents in
+  Phase 2; intentionally NOT inventing synthetic known-issues here.
 
 C6 (`bootstrap_ci`) lives in this module so F1 can consume it directly without
 adding another module just for one pure helper.
@@ -52,12 +60,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from self_deep_agents.adapters import get_adapter
+from self_deep_agents.optimizer.adapter import SkillAdapter
 from self_deep_agents.optimizer.skill_package import load_skill_text
 
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ARTIFACT_DIR = REPO_ROOT / "artifacts" / "skills" / "inventory_patrol"
+DEFAULT_SKILL_NAME = "inventory_patrol"
 
 # F3 hard-gate thresholds (per project memory: recall ≥ 0.98, accuracy ≥ 0.98
 # updated 2026-04-29 from the original 0.95).
@@ -162,6 +173,9 @@ class VersionSummary:
     n_errored: int
     metrics: dict[str, MetricCI]
     failure_attribution: dict[str, int]
+    # F4: per-version 2D matrix `{(classification, archetype): count}` of
+    # NON-ok rows. Empty when no adapter is provided.
+    failure_attribution_by_archetype: dict[tuple[str, str], int]
 
     def hard_gate_pass(self) -> bool:
         r = self.metrics["recall"].point
@@ -183,6 +197,11 @@ class VersionSummary:
             "n_errored": self.n_errored,
             "metrics": {k: v.as_dict() for k, v in self.metrics.items()},
             "failure_attribution": self.failure_attribution,
+            # JSON keys can't be tuples — flatten to "classification|archetype"
+            "failure_attribution_by_archetype": {
+                f"{c}|{a}": n
+                for (c, a), n in self.failure_attribution_by_archetype.items()
+            },
             "hard_gate_pass": self.hard_gate_pass(),
         }
 
@@ -206,6 +225,7 @@ def summarize_version(
     n_resamples: int,
     ci: float,
     seed: int,
+    adapter: SkillAdapter | None = None,
 ) -> VersionSummary:
     rows = report.get("rows", [])
     scored = [r for r in rows if r.get("report") is not None]
@@ -220,6 +240,20 @@ def summarize_version(
         metrics[key] = MetricCI(point, lo, hi)
 
     classes = Counter(r.get("classification") for r in rows if r.get("classification"))
+
+    # F4: 2D failure attribution. Skip "ok" rows; need an adapter to map
+    # case_id → archetype. Without an adapter, leave empty (caller decides
+    # whether to render the section).
+    by_arch: Counter[tuple[str, str]] = Counter()
+    if adapter is not None:
+        for r in rows:
+            klass = r.get("classification")
+            cid = r.get("case_id")
+            if not klass or klass == "ok" or not isinstance(cid, str):
+                continue
+            arch = adapter.archetype(cid)
+            by_arch[(str(klass), arch)] += 1
+
     return VersionSummary(
         version=report.get("version", "?"),
         skill_path=report.get("skill_path", ""),
@@ -229,6 +263,7 @@ def summarize_version(
         n_errored=len(errored),
         metrics=metrics,
         failure_attribution=dict(classes.most_common()),
+        failure_attribution_by_archetype=dict(by_arch),
     )
 
 
@@ -261,9 +296,10 @@ def render_markdown(
     hard_gate_accuracy: float = HARD_GATE_ACCURACY,
     n_resamples: int,
     ci: float,
+    skill_name: str = DEFAULT_SKILL_NAME,
 ) -> str:
     out: list[str] = []
-    out.append("# inventory_patrol — three-way diff (Phase F1)\n")
+    out.append(f"# {skill_name} — N-way diff (Phase F1)\n")
     out.append(
         f"> Bootstrap CI: percentile, n_resamples={n_resamples}, ci={ci:.0%}, "
         f"seed=42 (deterministic).\n"
@@ -319,6 +355,27 @@ def render_markdown(
     else:
         out.append("_(no classifications recorded)_")
 
+    out.append("\n## F4 — failure attribution by (classification, archetype)\n")
+    by_arch_keys = sorted(
+        {k for s in summaries for k in s.failure_attribution_by_archetype}
+    )
+    if by_arch_keys:
+        out.append(
+            "| (classification, archetype) | "
+            + " | ".join(s.version for s in summaries)
+            + " |"
+        )
+        out.append("|" + "|".join(["---"] * (1 + len(summaries))) + "|")
+        for klass, arch in by_arch_keys:
+            row = [f"`{klass}` / `{arch}`"]
+            for s in summaries:
+                row.append(str(s.failure_attribution_by_archetype.get((klass, arch), 0)))
+            out.append("| " + " | ".join(row) + " |")
+    else:
+        out.append(
+            "_(no non-ok rows, or `--skill-name` not provided / adapter has no archetype map)_"
+        )
+
     out.append("\n## Unified diffs (F2)\n")
     if diffs:
         for label_a, label_b, body in diffs:
@@ -333,8 +390,7 @@ def render_markdown(
         out.append("_(skill files not provided; pass --skill-paths to enable)_")
 
     out.append("\n## TODO (deferred to next iteration)\n")
-    out.append("- F4: per-FailureMode delta vs `failure_taxonomy` (needs richer per-row classification).")
-    out.append("- F5: 7-issue annotation against `data/inventory_patrol/known_issues.md`.")
+    out.append("- F5: known-issue annotation — deferred to Phase 2 (needs real-trace incidents).")
     out.append("- Paired bootstrap CI for the pairwise deltas (current row uses point only).")
 
     return "\n".join(out) + "\n"
@@ -362,6 +418,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Repeatable. Skill markdown files for unified diff.",
     )
     parser.add_argument("--artifact-dir", type=Path, default=DEFAULT_ARTIFACT_DIR)
+    parser.add_argument(
+        "--skill-name",
+        default=DEFAULT_SKILL_NAME,
+        help="Adapter name (resolves the archetype() classifier for F4). "
+        "Use 'none' to skip F4 if the skill has no registered adapter.",
+    )
     parser.add_argument("--n-resamples", type=int, default=1000)
     parser.add_argument("--ci", type=float, default=0.95)
     parser.add_argument("--seed", type=int, default=42)
@@ -389,12 +451,25 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"report file missing: {path}")
         reports.append((v, json.loads(path.read_text())))
 
+    # Resolve adapter for F4 archetype lookup. "none" or unknown skill →
+    # silently skip F4 (caller may be diffing a skill with no adapter yet).
+    adapter: SkillAdapter | None = None
+    if args.skill_name and args.skill_name.lower() != "none":
+        try:
+            adapter = get_adapter(args.skill_name)
+        except KeyError:
+            logger.warning(
+                "no adapter registered for skill_name=%r; F4 (by-archetype) skipped",
+                args.skill_name,
+            )
+
     summaries = [
         summarize_version(
             rep,
             n_resamples=args.n_resamples,
             ci=args.ci,
             seed=args.seed,
+            adapter=adapter,
         )
         for _v, rep in reports
     ]
@@ -423,6 +498,7 @@ def main(argv: list[str] | None = None) -> int:
         diffs=diffs,
         n_resamples=args.n_resamples,
         ci=args.ci,
+        skill_name=args.skill_name,
     )
 
     args.artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -432,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     json_out.write_text(
         json.dumps(
             {
+                "skill_name": args.skill_name,
                 "config": {
                     "n_resamples": args.n_resamples,
                     "ci": args.ci,

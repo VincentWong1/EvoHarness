@@ -39,11 +39,14 @@ from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 
+from self_deep_agents.adapters import get_adapter
 from self_deep_agents.config.models import AgentConfig, LLMConfig
 from self_deep_agents.harness.agent import _create_llm
 from self_deep_agents.harness.router.skill_router import SkillRouter, discover_candidates
-from self_deep_agents.optimizer.metrics import inventory_patrol as M
-from self_deep_agents.optimizer.runners.inventory_patrol_runner import run_case
+from self_deep_agents.optimizer.adapter import SkillAdapter
+from self_deep_agents.optimizer.metrics import framework as MF
+from self_deep_agents.optimizer.metrics import inventory_patrol as M  # legacy fallback
+from self_deep_agents.optimizer.runners.framework import run_case
 from self_deep_agents.optimizer.skill_package import load_skill_text
 
 logger = logging.getLogger(__name__)
@@ -125,7 +128,13 @@ def _load_eval_set(path: Path) -> list[dict[str, Any]]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def _classify_failure(pred: dict[str, Any], gold: dict[str, Any], error: str | None) -> str:
+def _classify_failure(
+    pred: dict[str, Any],
+    gold: dict[str, Any],
+    error: str | None,
+    *,
+    adapter: SkillAdapter | None = None,
+) -> str:
     """Bucket a case outcome for the aggregate report.
 
     Heuristic, meant for first-read orientation — NOT a metric. Mirrors the
@@ -134,6 +143,11 @@ def _classify_failure(pred: dict[str, Any], gold: dict[str, Any], error: str | N
     Routing failures are checked FIRST so that wrong-skill cases don't show up
     as "recall_miss" (which would mis-attribute the regression to the skill
     body when the real cause is the description / router).
+
+    The CLI-failure detector reads the adapter's recall pred field name to
+    decide "didn't query anything"; without an adapter it falls back to the
+    inventory_patrol legacy `queried_skus` key (preserves existing behavior
+    for callers that don't pass --skill-name).
     """
     if error is not None:
         return "runner_exception"
@@ -147,7 +161,12 @@ def _classify_failure(pred: dict[str, Any], gold: dict[str, Any], error: str | N
 
     tool_trace = pred.get("tool_call_trace") or []
     failed = [c for c in tool_trace if c.get("error")]
-    if failed and not pred.get("queried_skus"):
+    if adapter is not None:
+        _, recall_pred_field = adapter.recall_fields()
+        queried_anything = bool(pred.get(recall_pred_field))
+    else:
+        queried_anything = bool(pred.get("queried_skus"))
+    if failed and not queried_anything:
         # CLI failure the agent didn't recover from
         err0 = failed[0].get("error", "")
         if "124" in err0 or "timeout" in err0:
@@ -156,8 +175,12 @@ def _classify_failure(pred: dict[str, Any], gold: dict[str, Any], error: str | N
             return "cli_unauthorized_unrecovered"
         return "cli_error_unrecovered"
 
-    r = M.recall_metric(pred, gold)
-    a = M.accuracy_metric(pred, gold)
+    if adapter is not None:
+        r = MF.recall_metric(pred, gold, adapter)
+        a = MF.accuracy_metric(pred, gold, adapter)
+    else:
+        r = M.recall_metric(pred, gold)
+        a = M.accuracy_metric(pred, gold)
     if r >= 0.999 and a >= 0.999:
         return "ok"
     if r < 0.5:
@@ -169,6 +192,7 @@ def _classify_failure(pred: dict[str, Any], gold: dict[str, Any], error: str | N
 
 async def _run_one(
     *,
+    adapter: SkillAdapter,
     skill_text: str,
     case: dict[str, Any],
     llm: BaseChatModel,
@@ -192,6 +216,7 @@ async def _run_one(
     try:
         pred = await asyncio.wait_for(
             run_case(
+                adapter=adapter,
                 skill_md_text=skill_text,
                 case=case,
                 llm=llm,
@@ -201,13 +226,10 @@ async def _run_one(
             timeout=per_case_timeout_s,
         )
         row["pred"] = {k: v for k, v in pred.items() if k != "tool_call_trace"}
-        gold = {
-            "expected_must_have_skus": case.get("expected_must_have_skus", []),
-            "expected_inventory": case.get("expected_inventory", {}),
-            "expected_skill": case.get("expected_skill"),
-        }
-        row["report"] = M.reporting_metric(pred, gold)
-        row["classification"] = _classify_failure(pred, gold, None)
+        gold = dict(adapter.extract_gold(case))
+        gold.setdefault("expected_skill", case.get("expected_skill") or adapter.name)
+        row["report"] = MF.reporting_metric(pred, gold, adapter)
+        row["classification"] = _classify_failure(pred, gold, None, adapter=adapter)
     except asyncio.TimeoutError:
         row["error"] = f"per_case_timeout ({per_case_timeout_s}s)"
         row["classification"] = "runner_timeout"
@@ -251,6 +273,7 @@ def _percentile(values: list[int], p: float) -> float:
 
 async def _run_version(
     *,
+    adapter: SkillAdapter,
     version: str,
     skill_text: str,
     cases: list[dict[str, Any]],
@@ -262,6 +285,7 @@ async def _run_version(
     rows: list[dict[str, Any]] = []
     for i, case in enumerate(cases, 1):
         row = await _run_one(
+            adapter=adapter,
             skill_text=skill_text,
             case=case,
             llm=llm,
@@ -279,13 +303,22 @@ async def _run_version(
 
 
 def _build_router_for_version(
-    skills_root: Path, version: str, target_skill_path: Path
+    skills_root: Path,
+    version: str,
+    target_skill_path: Path,
+    *,
+    expected_skill: str = "inventory_patrol",
+    fallback_description: str = "巡检必选品库存",
 ) -> SkillRouter | None:
-    """Build a router whose `inventory_patrol` candidate uses the version under test.
+    """Build a router whose `<expected_skill>` candidate uses the version under test.
 
     The openclaw repo always ships v0; if we want the router to "see" v0.5's
     description on the v0.5 run, we have to swap the skill_path on that single
     candidate. All other peer-skill candidates pass through unchanged.
+
+    `expected_skill` is the frontmatter `name` of the target skill (e.g.
+    "inventory_patrol"). Defaults to inventory_patrol for back-compat;
+    callers passing `--skill-name` resolve it from `adapter.name`.
 
     Returns None if `skills_root` doesn't exist (e.g. test machine missing the
     sibling repo). The runner falls back to no-router behavior in that case,
@@ -304,7 +337,7 @@ def _build_router_for_version(
         return None
     swapped = []
     for c in cands:
-        if c.name == "inventory_patrol":
+        if c.name == expected_skill:
             from self_deep_agents.harness.router.skill_router import SkillCandidate
             swapped.append(
                 SkillCandidate(
@@ -315,9 +348,9 @@ def _build_router_for_version(
             )
         else:
             swapped.append(c)
-    # Did we find inventory_patrol at all? If not, append the version under test
+    # Did we find expected_skill at all? If not, append the version under test
     # so it's at least in the candidate set.
-    if not any(c.name == "inventory_patrol" for c in swapped):
+    if not any(c.name == expected_skill for c in swapped):
         from self_deep_agents.harness.router.skill_router import (
             SkillCandidate,
             parse_frontmatter,
@@ -325,10 +358,10 @@ def _build_router_for_version(
         # load_skill_text handles both flat .md files and v2 package dirs;
         # the loader puts SKILL.md body first, so frontmatter sits at line 1.
         fm = parse_frontmatter(load_skill_text(target_skill_path)) or {}
-        desc = fm.get("description", "巡检必选品库存")
+        desc = fm.get("description", fallback_description)
         swapped.append(
             SkillCandidate(
-                name="inventory_patrol",
+                name=expected_skill,
                 description=str(desc),
                 skill_path=target_skill_path,
             )
@@ -338,7 +371,7 @@ def _build_router_for_version(
     # candidate row (which is always v0's description).
     final = []
     for c in swapped:
-        if c.name == "inventory_patrol":
+        if c.name == expected_skill:
             from self_deep_agents.harness.router.skill_router import (
                 SkillCandidate,
                 parse_frontmatter,
@@ -347,7 +380,7 @@ def _build_router_for_version(
             desc = fm.get("description") or c.description
             final.append(
                 SkillCandidate(
-                    name="inventory_patrol",
+                    name=expected_skill,
                     description=str(desc).strip(),
                     skill_path=target_skill_path,
                 )
@@ -442,6 +475,13 @@ async def main_async(argv: list[str] | None = None) -> int:
         help="Skip router entirely — old behavior where SKILL.md is jammed in "
         "as system prompt unconditionally.",
     )
+    parser.add_argument(
+        "--skill-name",
+        default="inventory_patrol",
+        help="Adapter name (resolves the SkillAdapter for metrics + runner). "
+        "Defaults to inventory_patrol for backward compat. Pass another name "
+        "to score a different skill via its registered adapter.",
+    )
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args(argv)
 
@@ -449,6 +489,9 @@ async def main_async(argv: list[str] | None = None) -> int:
         level=args.log_level,
         format="%(asctime)s %(levelname)s %(name)s — %(message)s",
     )
+
+    adapter = get_adapter(args.skill_name)
+    logger.info("using adapter %r (from --skill-name=%s)", adapter.name, args.skill_name)
 
     cases = _load_eval_set(args.eval_set)
     if args.limit:
@@ -474,8 +517,14 @@ async def main_async(argv: list[str] | None = None) -> int:
         if args.no_router:
             router = None
         else:
-            router = _build_router_for_version(args.skills_root, v, skill_path)
+            router = _build_router_for_version(
+                args.skills_root,
+                v,
+                skill_path,
+                expected_skill=adapter.name,
+            )
         report = await _run_version(
+            adapter=adapter,
             version=v,
             skill_text=skill_text,
             cases=cases,

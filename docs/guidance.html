@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>selfDeepAgents — Skill Self-Improve Pipeline 项目指引</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2129;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #79c0ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --code-bg: #0a0e14;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  nav.sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  nav.sidebar h2 {
+    color: var(--accent);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 12px 8px;
+  }
+  nav.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px 0;
+  }
+  nav.sidebar a {
+    display: block;
+    padding: 6px 8px;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 13px;
+    border-left: 2px solid transparent;
+  }
+  nav.sidebar a:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  nav.sidebar a.sub {
+    padding-left: 20px;
+    font-size: 12px;
+  }
+  /* Main */
+  main {
+    padding: 40px 56px;
+    max-width: 1100px;
+  }
+  h1 {
+    font-size: 32px;
+    margin: 0 0 8px 0;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  h1 + .subtitle {
+    color: var(--text-dim);
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+  h2 {
+    font-size: 24px;
+    color: var(--accent-2);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-top: 48px;
+  }
+  h3 {
+    font-size: 18px;
+    color: var(--text);
+    margin-top: 32px;
+  }
+  h4 {
+    font-size: 15px;
+    color: var(--text);
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+  code {
+    background: var(--code-bg);
+    color: var(--accent-2);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.9em;
+    font-family: 'SF Mono', Monaco, Consolas, monospace;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code {
+    background: transparent;
+    padding: 0;
+    color: var(--text);
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .panel.accent { border-left: 4px solid var(--accent); }
+  .panel.success { border-left: 4px solid var(--green); }
+  .panel.warn { border-left: 4px solid var(--orange); }
+  .panel.danger { border-left: 4px solid var(--red); }
+  .panel.purple { border-left: 4px solid var(--purple); }
+  .panel-title {
+    font-weight: 600;
+    color: var(--accent-2);
+    margin-bottom: 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  /* Pipeline diagram */
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0;
+    align-items: stretch;
+  }
+  .step {
+    flex: 1;
+    min-width: 140px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+    position: relative;
+  }
+  .step .num {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+    line-height: 24px;
+    margin-bottom: 6px;
+  }
+  .step .title {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .step .desc {
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--panel-2);
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+  tr:hover td { background: var(--panel-2); }
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 0 4px 0 0;
+  }
+  .tag.green { background: rgba(63, 185, 80, 0.2); color: var(--green); }
+  .tag.orange { background: rgba(210, 153, 34, 0.2); color: var(--orange); }
+  .tag.red { background: rgba(248, 81, 73, 0.2); color: var(--red); }
+  .tag.blue { background: rgba(88, 166, 255, 0.2); color: var(--accent); }
+  .tag.purple { background: rgba(188, 140, 255, 0.2); color: var(--purple); }
+  /* Two columns */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  /* Method list */
+  .method-list { list-style: none; padding: 0; }
+  .method-list li {
+    padding: 10px 14px;
+    background: var(--panel-2);
+    border-left: 3px solid var(--accent);
+    margin-bottom: 8px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .method-list li strong { color: var(--accent-2); font-family: 'SF Mono', Monaco, monospace; }
+  /* TOC sticky highlight */
+  a:target, h2:target, h3:target {
+    scroll-margin-top: 20px;
+  }
+  /* Mini link to README */
+  .readme-link {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12px;
+    margin-left: 8px;
+  }
+  .readme-link:hover { border-color: var(--accent); }
+  /* Footer */
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    text-align: center;
+  }
+  /* KV grid */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 8px 16px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .kv-grid .k { color: var(--accent-2); font-weight: 600; }
+  .kv-grid .v { color: var(--text); }
+  /* Badge inline */
+  .phase-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--purple);
+    color: var(--bg);
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="sidebar">
+  <h2>导航</h2>
+  <ul>
+    <li><a href="#overview">📌 项目概览</a></li>
+    <li><a href="#problem">🎯 解决的问题</a></li>
+    <li><a href="#architecture">🏗 架构设计</a></li>
+    <li><a href="#pipeline">⚙️ 完整流程</a></li>
+    <li><a href="#interfaces">🔌 核心接口</a></li>
+    <li><a href="#operations">🛠 操作方法</a></li>
+    <li><a href="#artifacts">📦 产物解读</a></li>
+    <li><a href="#decisions">🧭 设计决策</a></li>
+    <li><a href="#caveats">⚠️ 注意事项</a></li>
+    <li><a href="#roadmap">🗺 后续规划</a></li>
+    <li><a href="#refs">📖 参考资料</a></li>
+  </ul>
+
+  <h2>外部链接</h2>
+  <ul>
+    <li><a href="../README.md">README.md</a></li>
+    <li><a href="HOW_TO_ADD_A_SKILL_ADAPTER.md">添加新 Adapter</a></li>
+    <li><a href="plans/inventory_patrol_progress.md">progress 追踪</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<h1>selfDeepAgents</h1>
+<div class="subtitle">Skill Self-Improve Pipeline — 项目指引（与 <a href="../README.md" class="readme-link">README.md</a> 配套阅读）</div>
+
+<!-- ============ OVERVIEW ============ -->
+<h2 id="overview">📌 项目概览</h2>
+
+<div class="panel accent">
+  <div class="panel-title">一句话定位</div>
+  selfDeepAgents 是一个 <strong>skill self-improve 框架</strong>：把任意 OpenCLaw 风格的 skill 包 + 对应样本集，通过 MIPROv2 自动优化，并产出一份 <strong>"经数据验证有梯度"</strong> 的优化版 skill 包 + 可视化验证报告。
+</div>
+
+<div class="kv-grid">
+  <div class="k">输入契约</div>
+  <div class="v">openclaw 风格 <code>skills/</code> 包 + 测试样本集 (JSONL)</div>
+  <div class="k">输出契约</div>
+  <div class="v">优化后的 SKILL.md + verification HTML 报告 + provenance.json</div>
+  <div class="k">不在交付物范围</div>
+  <div class="v">harness / runner / config（这些是框架内部，不暴露给上游）</div>
+  <div class="k">一期边界</div>
+  <div class="v">不依赖线上真 trace；接受"在给定测试集上有梯度"即算交付</div>
+  <div class="k">主入口</div>
+  <div class="v"><code>scripts/optimize_skill.py</code></div>
+  <div class="k">配套脚本</div>
+  <div class="v"><code>expand_samples.py</code> · <code>diff_skill.py</code> · <code>cluster_failure_modes.py</code> · <code>render_verification_report.py</code></div>
+</div>
+
+<!-- ============ PROBLEM ============ -->
+<h2 id="problem">🎯 解决的问题</h2>
+
+<div class="two-col">
+  <div class="panel danger">
+    <div class="panel-title">现状痛点</div>
+    <ul>
+      <li>线上 skill 写完后，<strong>没有可量化的迭代闭环</strong></li>
+      <li>人工 prompt 调优主观且不可复现</li>
+      <li>样本数据稀疏，无法支撑 RL/SFT</li>
+      <li>新 skill 接入需重写整套评估代码</li>
+      <li>失败模式分布不可见，难定位系统性 bug</li>
+    </ul>
+  </div>
+  <div class="panel success">
+    <div class="panel-title">本框架解决</div>
+    <ul>
+      <li><strong>客观评估</strong>：recall / accuracy / efficiency 量化指标</li>
+      <li><strong>自动优化</strong>：MIPROv2 寻优 demo + instruction</li>
+      <li><strong>样本扩展</strong>：稀疏种子 → 50+ payload-多样化变体</li>
+      <li><strong>插件式接入</strong>：实现 11-method Protocol 即可</li>
+      <li><strong>失败聚类</strong>：(classification × archetype) 二维归因</li>
+    </ul>
+  </div>
+</div>
+
+<h3>核心抽象</h3>
+
+<div class="panel">
+  <p>把 "skill 优化" 视为一个 <strong>函数</strong>：</p>
+  <pre><code>optimize(skill_pkg, samples, adapter) -> (optimized_skill_pkg, verification_report)</code></pre>
+  <p>其中 <code>adapter</code> 描述了"这个 skill 怎么读样本、怎么算指标、怎么扰动样本、用什么 dspy.Signature 优化"。<strong>所有 skill-specific 逻辑都收敛在 adapter 里</strong>，框架其他部分完全通用。</p>
+</div>
+
+<!-- ============ ARCHITECTURE ============ -->
+<h2 id="architecture">🏗 架构设计</h2>
+
+<h3>分层结构</h3>
+
+<pre><code>┌────────────────────────────────────────────────────────────────┐
+│                    Entry Point                                  │
+│   scripts/optimize_skill.py  (orchestration + 4 helpers)        │
+└────────────────────────────┬───────────────────────────────────┘
+                             │
+            ┌────────────────┴────────────────┐
+            ▼                                 ▼
+┌──────────────────────┐         ┌──────────────────────┐
+│  Framework (通用)    │         │  Adapter (skill 专用) │
+│  optimizer/          │ ←──────│  adapters/            │
+│  ├─ adapter.py        │ Protocol│  └─ <skill>/         │
+│  ├─ metrics/          │         │     ├─ adapter.py   │
+│  ├─ runners/          │         │     ├─ metric.py    │
+│  ├─ datasets/         │         │     ├─ runner.py    │
+│  ├─ programs/         │         │     ├─ dataset.py   │
+│  └─ skill_package.py  │         │     ├─ program.py   │
+└──────────┬────────────┘         │     └─ expansion_dims.py
+           │                      └──────────────────────┘
+           ▼
+┌──────────────────────────────────────────────────────┐
+│  Harness (LLM 执行层)                                │
+│  harness/agent.py + router/skill_router.py + tools   │
+└──────────────────────────────────────────────────────┘</code></pre>
+
+<h3>关键设计原则</h3>
+
+<div class="panel purple">
+  <ol>
+    <li><strong>Adapter 顶层独立</strong>：放 <code>src/self_deep_agents/adapters/&lt;skill&gt;/</code>，不混进 <code>optimizer/&lt;skill&gt;/</code>，因为 adapter 跨多种维度（metric/runner/dataset/program）</li>
+    <li><strong>Framework 与 Adapter 严格通过 Protocol 通信</strong>：framework 不 import adapter；adapter 通过 ADAPTER_REGISTRY 注册</li>
+    <li><strong>样本扩展只动 payload</strong>：新 archetype 只能来自真 trace（合成新 failure mode 不可信）</li>
+    <li><strong>Verification HTML 独立脚本</strong>：消费 diff_skill.py 的 JSON + 可选 cluster JSON，不串在 diff 主流程里</li>
+    <li><strong>Best-effort orchestration</strong>：每一步独立 try/except，失败 log + continue，partial artifact 仍落盘</li>
+  </ol>
+</div>
+
+<!-- ============ PIPELINE ============ -->
+<h2 id="pipeline">⚙️ 完整流程</h2>
+
+<div class="pipeline">
+  <div class="step">
+    <div class="num">1</div>
+    <div class="title">Adapter Resolve</div>
+    <div class="desc">从 ADAPTER_REGISTRY 取出 skill 对应的 adapter</div>
+  </div>
+  <div class="step">
+    <div class="num">2</div>
+    <div class="title">Auto Expand</div>
+    <div class="desc">如样本 < threshold，调 expand_samples 扩到 target</div>
+  </div>
+  <div class="step">
+    <div class="num">3</div>
+    <div class="title">Split 50/25/25</div>
+    <div class="desc">按 stratum_key 分层切 train/val/test</div>
+  </div>
+  <div class="step">
+    <div class="num">4</div>
+    <div class="title">MIPROv2 Compile</div>
+    <div class="desc">寻优 instruction + demo 组合</div>
+  </div>
+  <div class="step">
+    <div class="num">5</div>
+    <div class="title">Dump SKILL.md</div>
+    <div class="desc">把优化后程序回写为 markdown 包</div>
+  </div>
+</div>
+<div class="pipeline">
+  <div class="step">
+    <div class="num">6</div>
+    <div class="title">Baseline 双臂</div>
+    <div class="desc">输入 skill vs 优化 skill 各跑一次完整评估</div>
+  </div>
+  <div class="step">
+    <div class="num">7</div>
+    <div class="title">Diff</div>
+    <div class="desc">diff_skill.py: per-case + summary + bootstrap CI</div>
+  </div>
+  <div class="step">
+    <div class="num">8</div>
+    <div class="title">Cluster</div>
+    <div class="desc">(classification, archetype) 二维聚失败 case</div>
+  </div>
+  <div class="step">
+    <div class="num">9</div>
+    <div class="title">Render HTML</div>
+    <div class="desc">Jinja2 模板渲染 verification 报告</div>
+  </div>
+  <div class="step">
+    <div class="num">10</div>
+    <div class="title">Provenance</div>
+    <div class="desc">写 hash/git_sha/mipro_config 元数据</div>
+  </div>
+</div>
+
+<h3>典型时序</h3>
+
+<div class="panel">
+  <div class="kv-grid">
+    <div class="k">Smoke (no MIPRO)</div><div class="v">~30s（仅 wiring + provenance）</div>
+    <div class="k">Smoke (no MIPRO + 完整链路)</div><div class="v">~3-5min（含 baseline 双臂 + diff + cluster + render）</div>
+    <div class="k">完整运行 (3 cand × 4 trials)</div><div class="v">~15min（如 D1b 实跑）</div>
+    <div class="k">完整运行 (10 cand × 20 trials)</div><div class="v">~30-60min（取决于网络 + 并发）</div>
+  </div>
+</div>
+
+<!-- ============ INTERFACES ============ -->
+<h2 id="interfaces">🔌 核心接口</h2>
+
+<h3>SkillAdapter Protocol — 11 方法</h3>
+
+<p>定义在 <code>src/self_deep_agents/optimizer/adapter.py</code>。所有 skill-specific 逻辑必须实现这 11 个方法：</p>
+
+<ol class="method-list">
+  <li><strong>name → str</strong>：skill 的 frontmatter name；用于 router 路由 + registry 查找</li>
+  <li><strong>extract_inputs(case) → dict</strong>：从一行 eval-set 提取 LLM 输入（必含 <code>user_query</code>）</li>
+  <li><strong>extract_gold(case) → dict</strong>：提取 ground-truth 字段</li>
+  <li><strong>recall_fields() → (str, str)</strong>：(gold_key, pred_key) 用于 recall 指标</li>
+  <li><strong>accuracy_fields() → (str, str)</strong>：(gold_key, pred_key) 用于 accuracy 指标</li>
+  <li><strong>extract_pred(harness_output) → dict</strong>：把 harness 的 tool_call_trace 解析为 pred dict</li>
+  <li><strong>stratum_key(case) → str</strong>：50/25/25 分层切分的 key（同 key 的 case 进同一 stratum）</li>
+  <li><strong>archetype(case_id) → str</strong>：case_id → archetype bucket（驱动 cluster + expand）</li>
+  <li><strong>dspy_signature() → type[Signature]</strong>：MIPROv2 优化的 DSPy 签名</li>
+  <li><strong>harness_tools(case) → list[BaseTool]</strong>：本 case 可用的工具集（通常含 mock）</li>
+  <li><strong>expansion_dimensions() → list[ExpansionDim]</strong>：payload 扰动维度声明</li>
+</ol>
+
+<h3>ExpansionDim — 扰动维度声明</h3>
+
+<pre><code>@dataclass
+class ExpansionDim:
+    field_path: str        # e.g. "context.merchant_state.size"
+    perturber: str         # "numeric_range" | "categorical" | "list_length"
+    range: tuple = None    # for numeric: (min, max)
+    pool: list = None      # for categorical: 候选值列表</code></pre>
+
+<h3>主入口 CLI</h3>
+
+<div class="panel">
+  <pre><code>python scripts/optimize_skill.py \
+    --skill-name &lt;name&gt;                    # ADAPTER_REGISTRY 中的 key
+    --skill-pkg &lt;path&gt;                     # SKILL.md 或 skill 包目录
+    --samples &lt;eval.jsonl&gt;                 # 样本集 JSONL
+    --artifact-dir &lt;out&gt;                   # 输出目录
+    [--num-candidates 5]                   # MIPRO 候选数
+    [--num-trials 10]                      # MIPRO trial 数
+    [--baseline-version v0.5]              # 输入 skill 版本标签
+    [--expand-threshold 0]                 # 0 = 禁用自动扩展
+    [--expand-target 50]                   # 扩展目标行数
+    [--no-mipro]                           # 跳过 MIPRO，仅 baseline+diff
+    [--skip-baseline-diff]                 # 跳过 baseline+diff（最快烟测）</code></pre>
+</div>
+
+<h3>ADAPTER_REGISTRY 注册</h3>
+
+<pre><code># src/self_deep_agents/adapters/__init__.py
+
+from .inventory_patrol.adapter import InventoryPatrolAdapter
+from .your_skill.adapter import YourSkillAdapter
+
+ADAPTER_REGISTRY: dict[str, SkillAdapter] = {
+    "inventory_patrol": InventoryPatrolAdapter(),
+    "your_skill":       YourSkillAdapter(),  # ← 加一行
+}</code></pre>
+
+<!-- ============ OPERATIONS ============ -->
+<h2 id="operations">🛠 操作方法</h2>
+
+<h3>场景 A：接入新 Skill（首次）</h3>
+
+<div class="panel accent">
+  <ol>
+    <li><strong>从 OpenCLaw 拉 skill 包</strong>：<code>cp -r /path/to/openclaw/skills/&lt;name&gt;/* data/&lt;name&gt;/</code></li>
+    <li><strong>准备样本集</strong>：转换 raw trace → JSONL（每行 <code>case_id</code> + <code>context</code> + <code>expected_*</code>）</li>
+    <li><strong>实现 adapter</strong>：复制 <code>adapters/inventory_patrol/</code> 作模板，改 6 个文件</li>
+    <li><strong>注册到 ADAPTER_REGISTRY</strong></li>
+    <li><strong>烟雾测试</strong>：<code>--no-mipro --skip-baseline-diff</code></li>
+    <li><strong>完整运行</strong>：去掉两个 flag，跑 MIPRO + 验证链路</li>
+    <li><strong>查 verification_report.html</strong>，决定是否交付</li>
+  </ol>
+</div>
+
+<h3>场景 B：复跑已有 Skill（如 inventory_patrol）</h3>
+
+<pre><code>export SDA_LLM__PROVIDER=modelserver
+export SDA_LLM__MODEL=aliyun_glm-5.1
+export SDA_LLM__CONFIG_PATH=/path/to/modelserver.ini
+export SDA_LLM__LOCAL=true
+
+.venv/bin/python scripts/optimize_skill.py \
+    --skill-name inventory_patrol \
+    --skill-pkg data/inventory_patrol/skill_v0.5.md \
+    --samples data/inventory_patrol/eval_set.synthetic.jsonl \
+    --artifact-dir artifacts/optimized_skills/inventory_patrol/v_trial2/ \
+    --num-candidates 5 --num-trials 10</code></pre>
+
+<h3>场景 C：稀疏样本（< 20 行）</h3>
+
+<pre><code>python scripts/optimize_skill.py \
+    --skill-name &lt;name&gt; \
+    --skill-pkg ... --samples sparse.jsonl \
+    --artifact-dir out/ \
+    --expand-threshold 20 --expand-target 50    # ← 自动扩展</code></pre>
+
+<p>触发后会调用 <code>expand_samples.py</code> 把 sparse 扩展到 50 行（保留原 case_id + 派生 <code>__exp{idx:04d}</code> 后缀）。</p>
+
+<h3>场景 D：分步验证（调试时）</h3>
+
+<table>
+  <thead><tr><th>目的</th><th>命令</th></tr></thead>
+  <tbody>
+    <tr><td>仅验证 wiring</td><td><code>--no-mipro --skip-baseline-diff</code></td></tr>
+    <tr><td>跑 baseline+diff，跳 MIPRO</td><td><code>--no-mipro</code></td></tr>
+    <tr><td>单独跑扩展器</td><td><code>python scripts/expand_samples.py --skill-name &lt;n&gt; --seed-cases ... --output ... --n 50</code></td></tr>
+    <tr><td>单独跑 baseline</td><td><code>python scripts/run_baseline.py --version v0.5 --skill-name &lt;n&gt;</code></td></tr>
+    <tr><td>单独 diff 两个 baseline</td><td><code>python scripts/diff_skill.py --reports v0.5=a.json optimized=b.json</code></td></tr>
+    <tr><td>单独渲染 HTML</td><td><code>python scripts/render_verification_report.py --diff-json ... --output ...</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ============ ARTIFACTS ============ -->
+<h2 id="artifacts">📦 产物解读</h2>
+
+<p>完整运行在 <code>--artifact-dir</code> 产生 <strong>9 个文件</strong>：</p>
+
+<table>
+  <thead><tr><th>文件</th><th>用途</th><th>典型大小</th><th>主要受众</th></tr></thead>
+  <tbody>
+    <tr><td><code>optimization_report.json</code></td><td>MIPROv2 运行统计</td><td>~10KB</td><td>验证 MIPRO 是否跑通</td></tr>
+    <tr><td><code>optimized_skill.md</code></td><td>优化后 skill 包<span class="tag green">交付物</span></td><td>~1-3KB</td><td>用户 / openclaw</td></tr>
+    <tr><td><code>optimized_program.json</code></td><td>DSPy program 序列化</td><td>~3KB</td><td>技术调试</td></tr>
+    <tr><td><code>baseline_v0.5.json</code></td><td>输入 skill 评估详情</td><td>~50KB</td><td>对标基线</td></tr>
+    <tr><td><code>baseline_optimized.json</code></td><td>优化 skill 评估详情</td><td>~50KB</td><td>对标优化</td></tr>
+    <tr><td><code>diff_summary.{md,json}</code></td><td>双臂对比 + bootstrap CI</td><td>~20KB</td><td>快速决策</td></tr>
+    <tr><td><code>failure_taxonomy.json</code></td><td>(classification × archetype) 聚类</td><td>~5KB</td><td>找重现率高的 bug</td></tr>
+    <tr><td><code>verification_report.html</code></td><td>可视化报告<span class="tag blue">主决策文件</span></td><td>~10KB</td><td>**所有人**</td></tr>
+    <tr><td><code>provenance.json</code></td><td>运行元数据 (hash + git_sha + config)</td><td>~2KB</td><td>审计 / 复现</td></tr>
+  </tbody>
+</table>
+
+<h3>验证报告 HTML 的关键段落</h3>
+
+<div class="panel">
+  <ul>
+    <li><strong>TL;DR</strong> — 一句话总结（pass/fail + 关键数字）</li>
+    <li><strong>Headline KPI</strong> — recall / accuracy / steps / latency 四象限对比</li>
+    <li><strong>CI Bars</strong> — bootstrap 置信区间（避免单跑随机噪声误判）</li>
+    <li><strong>Failure Attribution</strong> — top-N failure mode 频率</li>
+    <li><strong>Case Studies</strong> — 精选 baseline vs optimized 对比 case</li>
+    <li><strong>Lessons</strong> — 用户补充的分析（可选 narrative.md 注入）</li>
+    <li><strong>Future Work</strong> — Phase 2 改进方向</li>
+  </ul>
+</div>
+
+<h3>Hard Gate 默认阈值</h3>
+
+<div class="panel success">
+  <p><code>recall ≥ 0.98 AND accuracy ≥ 0.98</code> → 通过，可交付</p>
+  <p>低于阈值 → 检查 failure_taxonomy 中 <code>cross_version_consistent: true</code> 的 cluster：</p>
+  <ul>
+    <li>有 → 系统性问题，需新 archetype / 真 trace（Phase 2）</li>
+    <li>无 → 样本噪声或 budget 不足，扩样或加大 budget 重跑</li>
+  </ul>
+</div>
+
+<!-- ============ DECISIONS ============ -->
+<h2 id="decisions">🧭 设计决策</h2>
+
+<table>
+  <thead><tr><th>决策</th><th>选择</th><th>原因</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Adapter 落点</td>
+      <td><code>src/.../adapters/&lt;skill&gt;/</code> 顶层</td>
+      <td>跨 metric/runner/dataset/program 多维，单独顶层目录更清晰</td>
+    </tr>
+    <tr>
+      <td>样本扩展策略</td>
+      <td>仅扰动 payload，<strong>不</strong>合成新 archetype</td>
+      <td>新 failure mode 必须来自真 trace 才可信</td>
+    </tr>
+    <tr>
+      <td>Verification HTML</td>
+      <td>独立脚本 + Jinja2 模板</td>
+      <td>解耦 diff 主流程，模板可演化不动 diff</td>
+    </tr>
+    <tr>
+      <td>跨脚本调用</td>
+      <td>importlib 加载 sibling，<strong>不</strong> subprocess</td>
+      <td>异常可捕、共享 dspy.configure 状态、ConfigError 直抛</td>
+    </tr>
+    <tr>
+      <td>错误处理</td>
+      <td>Best-effort：每步 try/except + log + continue</td>
+      <td>partial artifact 仍落盘，不因下游失败丢失上游成果</td>
+    </tr>
+    <tr>
+      <td>baseline 版本号制度</td>
+      <td>保留 v0/v0.5/v1/v2/v3 slot 系统</td>
+      <td>向后兼容现有 progress 文档与 artifact 路径</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============ CAVEATS ============ -->
+<h2 id="caveats">⚠️ 注意事项</h2>
+
+<div class="panel warn">
+  <div class="panel-title">⚠ 必须注意</div>
+  <ul>
+    <li><strong>case_id 命名约定</strong>：必须形如 <code>syn_&lt;archetype&gt;_&lt;NN&gt;</code>，否则 <code>archetype()</code> 切分失效，cluster + expand 受影响</li>
+    <li><strong>修改 adapter 后必须重跑测试</strong>：<code>.venv/bin/pytest tests/unit/adapters/&lt;skill&gt;/</code></li>
+    <li><strong>不要 import private 符号</strong>：旧 <code>optimizer/*/inventory_patrol.py</code> 改为 re-export shim 后，私有符号 (前缀 <code>_</code>) 不会 re-export</li>
+    <li><strong>SDA_LLM__LOCAL=true 必须设</strong>：开发机 vipserver_pre 不可解析，必须本地直连 modelserver</li>
+    <li><strong>provenance.json 是审计源</strong>：复现一次运行需用其中的 git_sha 切分支 + skill_pkg_input_hash 校验输入</li>
+  </ul>
+</div>
+
+<div class="panel danger">
+  <div class="panel-title">🚫 不要做</div>
+  <ul>
+    <li><strong>不要在 framework 层 import adapter</strong>：framework 必须 skill-agnostic，仅通过 Protocol 通信</li>
+    <li><strong>不要让 expand_samples 创造新 archetype</strong>：合成新 failure mode 不可信</li>
+    <li><strong>不要在 diff_skill.py 里渲染 HTML</strong>：HTML 是独立步骤，不耦合数据生成</li>
+    <li><strong>不要 subprocess 跨脚本</strong>：用 importlib + sibling main()，状态共享 + 异常可捕</li>
+    <li><strong>不要在 adapter 里硬编码路径</strong>：路径走 <code>default_eval_set_path()</code> 或 CLI 参数</li>
+  </ul>
+</div>
+
+<h3>常见故障排查</h3>
+
+<table>
+  <thead><tr><th>症状</th><th>原因</th><th>解决</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>KeyError: '&lt;skill&gt;' not in ADAPTER_REGISTRY</code></td>
+      <td>未注册</td>
+      <td>编辑 <code>adapters/__init__.py</code> 加注册</td>
+    </tr>
+    <tr>
+      <td><code>KeyError: 'user_query'</code></td>
+      <td>extract_inputs 字段不匹配</td>
+      <td>检查 JSONL 行结构 vs adapter 实现</td>
+    </tr>
+    <tr>
+      <td>MIPROv2 长时间不收敛</td>
+      <td>budget 过大或网络抖动</td>
+      <td>降到 <code>--num-candidates 5 --num-trials 10</code>；检查 <code>scored=N/M</code></td>
+    </tr>
+    <tr>
+      <td>HTML 图表空白</td>
+      <td>diff_summary.json 缺失</td>
+      <td>检查文件存在 + JSON 可解析</td>
+    </tr>
+    <tr>
+      <td><code>expand failed rc=1</code></td>
+      <td>expansion_dimensions 空 / case_id 不规范</td>
+      <td>检查 adapter 维度声明 + case_id 格式</td>
+    </tr>
+    <tr>
+      <td>DNS NXDOMAIN (modelserver)</td>
+      <td>网通 VPN 未接通</td>
+      <td>切到内网环境或用其他 LLM provider</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============ ROADMAP ============ -->
+<h2 id="roadmap">🗺 后续规划</h2>
+
+<div class="two-col">
+  <div class="panel success">
+    <div class="panel-title">✅ Phase 1 已完成 (2026-05-11)</div>
+    <ul>
+      <li>SkillAdapter Protocol 抽象 (11 方法)</li>
+      <li>4 象限 framework 拆分 (metrics/runners/datasets/programs)</li>
+      <li>scripts/optimize_skill.py 主入口 + 7 orchestration helpers</li>
+      <li>expand_samples.py / cluster_failure_modes.py / render_verification_report.py</li>
+      <li>inventory_patrol 物理迁移到 adapters/</li>
+      <li>461 unit tests 全绿</li>
+      <li>D1b/D2 真跑端到端验证</li>
+      <li>HOW_TO_ADD_A_SKILL_ADAPTER.md 文档</li>
+    </ul>
+  </div>
+  <div class="panel purple">
+    <div class="panel-title">🔮 Phase 2 待办</div>
+    <ul>
+      <li>Langfuse trace ingestion (自动)</li>
+      <li>业务 DB GT join + PII 脱敏</li>
+      <li>Layer-2 mock fidelity 收敛 (真 DB 交互)</li>
+      <li>F3 hard gate 解耦真 trace replay metric</li>
+      <li>ADAPTER_REGISTRY entry_points 自动发现</li>
+      <li>expand_samples 新 archetype 生成 (依赖真 trace)</li>
+      <li>多 skill 并行优化</li>
+      <li>线上 A/B 测试集成</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ REFS ============ -->
+<h2 id="refs">📖 参考资料</h2>
+
+<div class="panel">
+  <h4>项目内文档</h4>
+  <ul>
+    <li><code>README.md</code> — 操作步骤总览（与本文配套）</li>
+    <li><code>docs/HOW_TO_ADD_A_SKILL_ADAPTER.md</code> — 接入新 adapter 的 walk-through</li>
+    <li><code>docs/plans/inventory_patrol_progress.md</code> — Phase A-G 进度追踪</li>
+  </ul>
+
+  <h4>关键代码入口</h4>
+  <ul>
+    <li><code>src/self_deep_agents/optimizer/adapter.py</code> — Protocol 定义</li>
+    <li><code>src/self_deep_agents/adapters/inventory_patrol/</code> — 参考实现</li>
+    <li><code>scripts/optimize_skill.py</code> — 主编排脚本</li>
+    <li><code>templates/verification_report.html.j2</code> — HTML 模板</li>
+  </ul>
+
+  <h4>外部依赖</h4>
+  <ul>
+    <li><a href="https://dspy.ai/">DSPy MIPROv2</a> — prompt 优化器</li>
+    <li><a href="https://github.com/jackwener/opencli">OpenCLI</a> — 训练日志采集（README 第一节）</li>
+    <li>OpenCLaw merchant assistant — skill 包源仓库（<code>/Users/wigi/PycharmProjects/openclaw_merchant_assistant/</code>）</li>
+  </ul>
+</div>
+
+<footer>
+  selfDeepAgents · Skill Self-Improve Pipeline · Phase 1 Complete (2026-05-11)<br>
+  本文档与 <code>README.md</code> 配套阅读：README 是操作手册，本文是设计与解读手册。
+</footer>
+
+</main>
+</div>
+
+<script>
+  // Smooth scroll
+  document.querySelectorAll('nav.sidebar a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>{{ skill_name }} Skill Verification Report</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --good: #1a7f37;
+    --warn: #9a6700;
+    --bad: #cf222e;
+    --ceiling: #ddf4ff;
+    --regression: #ffebe9;
+    --improve: #dafbe1;
+    --neutral: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1 { font-size: 1.85rem; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-top: 0; }
+  h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 40px; }
+  h3 { font-size: 1.15rem; margin-top: 28px; }
+  h4 { font-size: 1rem; color: var(--muted); margin-top: 20px; }
+  p, li { font-size: 0.95rem; }
+  code { background: #eaeef2; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+  pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.82rem; white-space: pre-wrap; word-wrap: break-word; }
+  .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem;
+    background: var(--neutral); border: 1px solid var(--border); margin-right: 4px;
+  }
+  .pill.good { background: var(--improve); color: var(--good); border-color: #aceebb; }
+  .pill.warn { background: #fff8c5; color: var(--warn); border-color: #eac54f; }
+  .pill.bad { background: var(--regression); color: var(--bad); border-color: #ffcecb; }
+  .pill.ceiling { background: var(--ceiling); color: var(--accent); border-color: #b6e3ff; }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.highlight-improve td { background: var(--improve); }
+  tr.highlight-regress td { background: var(--regression); }
+  tr.highlight-ceiling td { background: var(--ceiling); }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: #f6f8fa;
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout.warn { border-color: var(--warn); background: #fff8c5; }
+  .callout.bad  { border-color: var(--bad); background: var(--regression); }
+  .callout.good { border-color: var(--good); background: var(--improve); }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .bar-row .label { width: 80px; color: var(--muted); font-size: 0.82rem; }
+  .bar { height: 14px; background: var(--accent); border-radius: 3px; }
+  .bar.muted { background: #8c959f; }
+  .bar.warn { background: var(--warn); }
+  .bar.bad { background: var(--bad); }
+  .bar.good { background: var(--good); }
+  .bar-value { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .toc { background: #f6f8fa; padding: 12px 24px; border-radius: 6px; }
+  .toc ol { margin: 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .footnote { color: var(--muted); font-size: 0.82rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>{{ skill_name }} Skill Verification Report</h1>
+<p class="meta">
+  Generated: {{ generated_at }} &nbsp;·&nbsp;
+  Versions compared: {{ versions | length }} &nbsp;·&nbsp;
+  Hard gate: recall ≥ {{ "%.2f" | format(config.hard_gate_recall) }}, accuracy ≥ {{ "%.2f" | format(config.hard_gate_accuracy) }} &nbsp;·&nbsp;
+  Bootstrap CI: {{ (config.ci * 100) | int }}% (n={{ config.n_resamples }}, seed={{ config.seed }})
+</p>
+
+<div class="toc">
+  <strong>Table of contents</strong>
+  <ol>
+    <li><a href="#headline">Headline metrics</a></li>
+    <li><a href="#gate">Hard gate verdict</a></li>
+    <li><a href="#bars">CI bars (recall · accuracy · training_score)</a></li>
+    <li><a href="#failures">Failure attribution</a></li>
+    {% if has_narrative %}<li><a href="#narrative">Narrative / lessons / future work</a></li>{% endif %}
+    <li><a href="#provenance">Provenance</a></li>
+  </ol>
+</div>
+
+<h2 id="headline">1. Headline metrics</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Version</th>
+      <th>n_scored</th>
+      <th class="num">recall</th>
+      <th class="num">accuracy</th>
+      <th class="num">training_score</th>
+      <th class="num">steps</th>
+      <th class="num">routing_recall</th>
+      <th>gate</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for v in versions %}
+    <tr class="{{ row_class(v) }}">
+      <td><code>{{ v.version }}</code></td>
+      <td class="num">{{ v.n_scored }}/{{ v.n_total }}{% if v.n_errored %} <span class="pill bad">{{ v.n_errored }} err</span>{% endif %}</td>
+      {% for key in ("recall", "accuracy", "training_score", "steps", "routing_recall") %}
+      <td class="num">{{ fmt_metric(v, key) }}</td>
+      {% endfor %}
+      <td>
+        {% if v.hard_gate_pass %}<span class="pill good">PASS</span>
+        {% else %}<span class="pill bad">FAIL</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 id="gate">2. Hard gate verdict</h2>
+{% if all_pass %}
+<div class="callout good">
+  <strong>All {{ versions | length }} version(s) pass the hard gate</strong>
+  (recall ≥ {{ "%.2f" | format(config.hard_gate_recall) }} AND accuracy ≥ {{ "%.2f" | format(config.hard_gate_accuracy) }}).
+</div>
+{% else %}
+<div class="callout bad">
+  <strong>{{ failing | length }} of {{ versions | length }} version(s) fail the hard gate.</strong>
+  Failing: {% for v in failing %}<code>{{ v.version }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+</div>
+{% endif %}
+
+<h2 id="bars">3. CI bars</h2>
+{% for metric_key, label in [("recall", "Recall"), ("accuracy", "Accuracy"), ("training_score", "Training score")] %}
+<h3>{{ label }} (point estimate &amp; {{ (config.ci * 100) | int }}% CI)</h3>
+<div>
+{% for v in versions %}
+{% set m = v.metrics.get(metric_key) %}
+{% if m %}
+{% set point_pct = (m.point * 100) %}
+<div class="bar-row">
+  <span class="label">{{ v.version }}</span>
+  <div class="bar {{ bar_class(metric_key, m.point) }}" style="width: {{ "%.1f" | format(point_pct) }}%;"></div>
+  <span class="bar-value">{{ "%.3f" | format(m.point) }} <span class="footnote">[{{ "%.3f" | format(m.ci_lo) }}, {{ "%.3f" | format(m.ci_hi) }}]</span></span>
+</div>
+{% endif %}
+{% endfor %}
+</div>
+{% endfor %}
+
+<h2 id="failures">4. Failure attribution</h2>
+{% if any_failure %}
+<table>
+  <thead>
+    <tr>
+      <th>Classification</th>
+      {% for v in versions %}<th class="num">{{ v.version }}</th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for klass in failure_classes %}
+    <tr>
+      <td><code>{{ klass }}</code></td>
+      {% for v in versions %}
+      {% set count = v.failure_attribution.get(klass, 0) %}
+      <td class="num">{% if count %}{{ count }}{% else %}<span class="footnote">·</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="callout good">No failures across any version. Synthetic ceiling reached.</div>
+{% endif %}
+
+{% if cluster_taxonomy %}
+<h3>4.1 Cross-version failure clusters</h3>
+<p class="footnote">From <code>cluster_failure_modes.py</code>. <strong>cross_version_consistent</strong>: same case fails in ≥2 versions (suggests structural, not noise).</p>
+<table>
+  <thead>
+    <tr>
+      <th>(classification, archetype)</th>
+      <th class="num">freq</th>
+      <th class="num">n versions</th>
+      <th>consistent?</th>
+      <th>case_ids</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in cluster_taxonomy.clusters %}
+    <tr>
+      <td><code>{{ c.classification }}</code> / <code>{{ c.archetype }}</code></td>
+      <td class="num">{{ c.frequency }}</td>
+      <td class="num">{{ c.n_versions_present }}</td>
+      <td>{% if c.cross_version_consistent %}<span class="pill warn">YES</span>{% else %}<span class="pill">no</span>{% endif %}</td>
+      <td><span class="footnote">{{ c.case_ids | join(", ") }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if has_narrative %}
+<h2 id="narrative">5. Narrative / lessons / future work</h2>
+<div class="callout">
+  <p class="footnote">Source: <code>{{ narrative_source }}</code></p>
+  <pre>{{ narrative_text }}</pre>
+</div>
+{% endif %}
+
+<h2 id="provenance">6. Provenance</h2>
+<table>
+  <tbody>
+    <tr><td>diff_summary.json</td><td><code>{{ diff_source }}</code></td></tr>
+    {% if cluster_source %}<tr><td>failure_taxonomy.json</td><td><code>{{ cluster_source }}</code></td></tr>{% endif %}
+    {% if narrative_source %}<tr><td>narrative.md</td><td><code>{{ narrative_source }}</code></td></tr>{% endif %}
+    <tr><td>renderer</td><td><code>scripts/render_verification_report.py</code></td></tr>
+  </tbody>
+</table>
+
+</main>
+</body>
+</html>

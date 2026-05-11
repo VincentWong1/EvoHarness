@@ -1,0 +1,158 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_query": "再做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": []
+            },
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "augmented": true,
+        "user_query": "查一下必选品库存够不够",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "一次性筷子",
+                  "stock": 5,
+                  "maxStock": 1000
+                },
+                {
+                  "skuName": "餐巾纸",
+                  "stock": 200,
+                  "maxStock": 1000
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "一次性筷子",
+          "餐巾纸"
+        ],
+        "queried_inventory": {
+          "一次性筷子": 5,
+          "餐巾纸": 200
+        },
+        "alerts": [
+          {
+            "skuName": "一次性筷子",
+            "stock": 5,
+            "maxStock": 1000
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "augmented": true,
+        "user_query": "更新了必选品商品，重新巡检我的必选品",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "被影响SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ],
+          "injected_cli_failure": "sku_mismatch"
+        },
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "被影响SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      }
+    ],
+    "signature": {
+      "instructions": "# 必选品库存巡检\n\n## 工作流程\n\n### Step 1 - 获取商家菜单的分组信息\n通过CLI命令获取商家菜单的所有分组信息\n```bash\nnapos-cli shop-commodity groups --json\n```\n\n### Step 2 - 获取必选品分组的groupGlobalId\n根据Step 1的返回确定categoryMode = REQUIRED的必选分组，获取该分组的groupGlobalId。\n若没有categoryMode = REQUIRED的必选分组，则不执行后续步骤，直接输出空列表和空字典（queried_skus=[], queried_inventory={}, alerts=[]）。\n\n### Step 3 - 获取必选品分组下的所有商品信息\n通过CLI命令获取必选品分组下的所有商品信息，命令参数中的groupGlobalId为必选品分组的groupGlobalId\n```bash\nnapos-cli shop-commodity group list --group-id <groupGlobalId> --json\n```\n\n### Step 4 - 检查必选品分组下的所有商品的库存和最大库存\n库存的字段是stock，最大库存的字段是maxStock。\n提取所有商品的skuName、stock和maxStock，分别输出到queried_skus（去重，保持原顺序）和queried_inventory（skuName → stock映射，缺失填null）。\n\n### Step 5 - 库存告警\n对每个商品判断是否告警：\n- 若 maxStock 为 null\/缺失\/≤0，则跳过该商品（不告警）；\n- 否则若 stock < maxStock × 10%，则触发告警，将 {skuName, stock, maxStock} 加入alerts列表。\n若没有商品触发告警，则alerts输出为空列表 []。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

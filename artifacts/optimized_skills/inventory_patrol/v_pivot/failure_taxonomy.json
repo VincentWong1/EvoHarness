@@ -1,0 +1,164 @@
+{
+  "skill_name": "inventory_patrol",
+  "versions": [
+    "v0.5",
+    "v1"
+  ],
+  "totals_per_version": {
+    "v0.5": {
+      "n": 55,
+      "n_failed": 3
+    },
+    "v1": {
+      "n": 55,
+      "n_failed": 18
+    }
+  },
+  "clusters": [
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "no_required",
+      "case_ids": [
+        "syn_no_required_02",
+        "syn_no_required_05",
+        "syn_no_required_07",
+        "syn_no_required_09",
+        "syn_no_required_10"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_no_required_02",
+          "syn_no_required_05",
+          "syn_no_required_07",
+          "syn_no_required_09",
+          "syn_no_required_10"
+        ]
+      },
+      "frequency": 5,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    },
+    {
+      "classification": "cli_error_unrecovered",
+      "archetype": "router_attack_neg_review",
+      "case_ids": [
+        "syn_router_attack_neg_review_01",
+        "syn_router_attack_neg_review_02",
+        "syn_router_attack_neg_review_03"
+      ],
+      "by_version": {
+        "v0.5": [
+          "syn_router_attack_neg_review_01",
+          "syn_router_attack_neg_review_02",
+          "syn_router_attack_neg_review_03"
+        ],
+        "v1": [
+          "syn_router_attack_neg_review_01",
+          "syn_router_attack_neg_review_02",
+          "syn_router_attack_neg_review_03"
+        ]
+      },
+      "frequency": 3,
+      "cross_version_consistent": true,
+      "n_versions_present": 2
+    },
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "cli_failure",
+      "case_ids": [
+        "syn_cli_failure_01",
+        "syn_cli_failure_02",
+        "syn_cli_failure_11"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_cli_failure_01",
+          "syn_cli_failure_02",
+          "syn_cli_failure_11"
+        ]
+      },
+      "frequency": 3,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    },
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "maxstock_edge",
+      "case_ids": [
+        "syn_maxstock_edge_02",
+        "syn_maxstock_edge_05"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_maxstock_edge_02",
+          "syn_maxstock_edge_05"
+        ]
+      },
+      "frequency": 2,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    },
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "multi_required",
+      "case_ids": [
+        "syn_multi_required_03",
+        "syn_multi_required_04"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_multi_required_03",
+          "syn_multi_required_04"
+        ]
+      },
+      "frequency": 2,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    },
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "empty_required",
+      "case_ids": [
+        "syn_empty_required_01"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_empty_required_01"
+        ]
+      },
+      "frequency": 1,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    },
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "router_control_inv",
+      "case_ids": [
+        "syn_router_control_inv_02"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_router_control_inv_02"
+        ]
+      },
+      "frequency": 1,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    },
+    {
+      "classification": "routing_wrong_skill",
+      "archetype": "single_req_threshold",
+      "case_ids": [
+        "syn_single_req_threshold_06"
+      ],
+      "by_version": {
+        "v1": [
+          "syn_single_req_threshold_06"
+        ]
+      },
+      "frequency": 1,
+      "cross_version_consistent": false,
+      "n_versions_present": 1
+    }
+  ]
+}

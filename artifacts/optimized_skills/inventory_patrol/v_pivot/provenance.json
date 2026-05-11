@@ -1,0 +1,32 @@
+{
+  "git_sha": "e49dccd9dbc7568a1b304d585b9224e373039d59",
+  "skill_name": "inventory_patrol",
+  "skill_pkg_input": "data/inventory_patrol/skill_v0.5.md",
+  "skill_pkg_input_hash": "1cb3a87285751a93a890c18840dc70102c2b9664cc84c46c040edf50bb51bbca",
+  "samples_input": "data/inventory_patrol/eval_set.synthetic.jsonl",
+  "samples_input_hash": "0b90886e081be0dd147427ab3f79b4aa93b8284ff1229260ce35e12b7f3d0f1d",
+  "samples_used": "data/inventory_patrol/eval_set.synthetic.jsonl",
+  "samples_used_hash": "0b90886e081be0dd147427ab3f79b4aa93b8284ff1229260ce35e12b7f3d0f1d",
+  "expanded": false,
+  "mipro_config": {
+    "num_candidates": 3,
+    "num_trials": 4,
+    "init_temperature": 1.0,
+    "routing_gate": 1.0,
+    "minibatch": true,
+    "minibatch_size": 9,
+    "seed": 9,
+    "enabled": true
+  },
+  "artifacts": {
+    "optimization_report": "artifacts/optimized_skills/inventory_patrol/v_pivot/optimization_report.json",
+    "compiled_program": "artifacts/optimized_skills/inventory_patrol/v_pivot/optimized_program.json",
+    "optimized_skill_md": "artifacts/optimized_skills/inventory_patrol/v_pivot/optimized_skill.md",
+    "baseline_input": "artifacts/optimized_skills/inventory_patrol/v_pivot/baseline_v0.5.json",
+    "baseline_optimized": "artifacts/optimized_skills/inventory_patrol/v_pivot/baseline_optimized.json",
+    "diff_md": "artifacts/optimized_skills/inventory_patrol/v_pivot/diff_summary.md",
+    "diff_json": "artifacts/optimized_skills/inventory_patrol/v_pivot/diff_summary.json",
+    "failure_taxonomy": "artifacts/optimized_skills/inventory_patrol/v_pivot/failure_taxonomy.json",
+    "verification_report_html": "artifacts/optimized_skills/inventory_patrol/v_pivot/verification_report.html"
+  }
+}
