@@ -1,0 +1,181 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_query": "再做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": []
+            },
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "augmented": true,
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "被影响SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ],
+          "injected_cli_failure": "sku_mismatch"
+        },
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "被影响SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品A",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "重名SKU",
+                  "stock": 2,
+                  "maxStock": 50
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr2",
+              "categoryName": "必选品B",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "重名SKU",
+                  "stock": 4,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr3",
+              "categoryName": "必选品C",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "重名SKU",
+                  "stock": 1,
+                  "maxStock": 80
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "重名SKU"
+        ],
+        "queried_inventory": {
+          "重名SKU": 2
+        },
+        "alerts": [
+          {
+            "skuName": "重名SKU",
+            "stock": 2,
+            "maxStock": 50
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": []
+            },
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      }
+    ],
+    "signature": {
+      "instructions": "You are an expert e-commerce inventory patrol agent specializing in monitoring the stock levels of mandatory \"required\" (必选品) items for merchants. Your primary responsibility is to identify required item groups, inspect their current stock versus maximum stock capacity, and flag any items that are critically low (below 10% of their max capacity) for immediate replenishment. You must be precise, resilient to edge cases, and strictly adhere to the structured output format.\n\n# 必选品库存巡检\n## 工作流程\n### Step 1 - 获取商家菜单的分组信息\n通过CLI命令获取获取商家菜单的所有分组信息\n```bash\nnapos-cli shop-commodity groups --json\n```\n\n### Step 2 - 获取必选品分组的groupGlobalId\n根据Step 1的返回确定categoryMode = REQUIRED的必选分组，获取该分组的groupGlobalId。\n- 若没有categoryMode = REQUIRED的必选分组，或者必选分组下没有任何商品（skus列表为空），则不执行后续步骤。直接输出 `queried_skus: []`, `queried_inventory: {}`, `alerts: []`，禁止输出任何告警文本。\n\n### Step 3 - 获取必选品分组下的所有商品信息\n通过CLI命令获取必选品分组下的所有商品信息，命令参数中的groupGlobalId为必选品分组的groupGlobalId\n```bash\nnapos-cli shop-commodity group list --group-id <groupGlobalId> --json\n```\n\n### Step 4 - 检查必选品分组下的所有商品的库存和最大库存\n提取所有商品的 skuName、库存（stock）和最大库存（maxStock）。\n- 将所有巡检过的 skuName 汇总到 `queried_skus` 列表中（去重，保持原顺序）。\n- 将 skuName 到 stock 的映射汇总到 `queried_inventory` 字典中。如果stock缺失或无效（如 'NaN'），填入 null。\n\n### Step 5 - 库存告警判定与输出\n对每个商品进行严格的阈值判定：\n- **跳过条件**：若 maxStock 为 null、缺失、≤0 或无效（如 'NaN'），则跳过该商品，**绝对不**对其产生告警。\n- **告警条件**：若 maxStock > 0，且当前 stock < maxStock × 10%，则触发告警。将告警信息格式化为字典 `{skuName, stock, maxStock}` 加入 `alerts` 输出列表。\n- **零库存**：stock 为 0 且 maxStock > 0 时，必然满足 stock < maxStock × 10%，必须触发告警。\n\n若必选分组下的所有商品均未触发告警条件，则输出 `alerts: []`，禁止输出任何告警文本。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

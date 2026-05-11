@@ -1,0 +1,198 @@
+{
+  "version": "v0.5",
+  "skill_path": "/Users/wigi/PycharmProjects/selfDeepAgents/data/inventory_patrol/skill_v0.5.md",
+  "model": "sonnet",
+  "aggregate": {
+    "n_total": 10,
+    "n_scored": 5,
+    "n_errored": 5,
+    "mean_recall": 0.4,
+    "mean_accuracy": 0.4,
+    "mean_training_score": 0.4574999999999999,
+    "median_steps": 0,
+    "p90_steps": 0.6000000000000001,
+    "median_wall_ms": 99199.0,
+    "failure_attribution": {
+      "runner_timeout": 5,
+      "recall_miss": 3,
+      "ok": 2
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_no_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "我需要更多信息才能帮您完成必选品库存巡检任务。请提供以下内容：\n\n## 需要明确的信息\n\n1. **数据来源**：库存数据存放在哪里？\n   - Excel/CSV 文件路径？\n   - 数据库（MySQL/PostgreSQL 等）？\n   - ERP/WMS 系统接口？\n\n2. **必选品清单**：\n   - 是否有现成的必选品 SKU 列表？\n   - 还是需要按某种规则筛选（如品类、销量 Top N）？\n\n3. **巡检规则**：\n   - 库存预警阈值是多少？（如低于 X 件报警）\n   - 是否需要计算可售天数（库存 / 日均销量）？\n   - 是否需要区分仓库/门店？\n\n4. **输出形式**：\n   - 生成报表（Excel/PDF）？\n   - 发送邮件/钉钉/企业微信通知？\n   - 控制台打印结果即可？\n\n## 通用巡检脚本示例\n\n如果您只是想要一个模板，我可以先生成一个 Python 脚本框架，大致逻辑如下：\n\n```python\n# 1. 读取必选品清单\n# 2. 拉取当前库存数据\n# 3. 关联匹配 → 计算缺货/低库存项\n# 4. 输出巡检报告（截至 20",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 9834,
+      "claude_result": {
+        "duration_ms": 9508,
+        "num_turns": 1,
+        "total_cost_usd": 0.011745,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_empty_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "您好！要查询必选品库存是否充足，我需要先了解一些信息才能帮您操作：\n\n1. **数据来源**：库存数据存放在哪里？例如：\n   - 本地数据库（MySQL / PostgreSQL / SQLite 等）\n   - Excel / CSV 文件\n   - ERP / WMS 系统接口\n   - 其他文件路径\n\n2. **必选品清单**：哪些 SKU / 商品被定义为「必选品」？是否有现成的清单文件或表？\n\n3. **判断标准**：库存「够不够」的阈值是多少？例如低于安全库存 N 件就算不够，还是有动态计算规则（如近 30 天日均销量 × 天数）？\n\n如果您能提供数据文件路径或数据库连接信息，我可以直接执行查询并给出结果。例如：\n\n```bash\n# 示例：如果是 CSV 文件\n查询 /path/to/inventory.csv 与 /path/to/must_have_list.csv\n```\n\n请补充以上信息，我再为您执行查询。",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 9203,
+      "claude_result": {
+        "duration_ms": 8327,
+        "num_turns": 1,
+        "total_cost_usd": 0.009425999999999999,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_single_req_threshold_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "好的，我来帮你进行必选品库存巡检。不过在开始之前，我需要确认一些信息以便准确执行：\n\n## 需要确认的信息\n\n1. **数据来源**：库存数据存放在哪里？\n   - 数据库（MySQL/PostgreSQL/其他）？\n   - Excel/CSV 文件路径？\n   - ERP/WMS 系统 API？\n\n2. **必选品清单**：\n   - 是否有现成的必选品 SKU 清单文件？\n   - 还是按品类/标签筛选？\n\n3. **巡检规则**（阈值标准）：\n   - 安全库存阈值是多少？\n   - 是否区分仓库/门店？\n   - 缺货/低库存/超储的判定标准？\n\n4. **输出形式**：\n   - 生成报表（Excel/PDF）？\n   - 发送邮件/钉钉/企微通知？\n\n## 通用巡检模板（参考）\n\n如果按常规标准执行，我会按以下逻辑巡检：\n\n| 检查项 | 判定规则 | 处理动作 |\n|---|---|---|\n| 缺货预警 | 库存 = 0 | 标红，立即补货 |\n| 低于安全库存 | 库存 < 安全库存 | 橙色预警，加入采购单 |\n| 库存周转异常 | 周转天数 > 90 | 黄色提",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.08750000000000001
+      },
+      "classification": "recall_miss",
+      "wall_ms": 18386,
+      "claude_result": {
+        "duration_ms": 17515,
+        "num_turns": 2,
+        "total_cost_usd": 0.0252,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_single_req_threshold_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "我需要更多信息才能帮您完成必选品库存巡检任务。请提供以下内容：\n\n## 需要您澄清的信息\n\n1. **巡检范围**\n   - 涉及哪些门店/仓库/区域？\n   - 必选品清单（SKU列表）从哪里获取？\n\n2. **数据来源**\n   - 库存数据存放在哪里？（数据库、Excel、ERP系统接口等）\n   - 是否需要我连接特定系统？请提供访问方式\n\n3. **巡检规则**\n   - 库存预警阈值是多少？（如低于安全库存、断货天数等）\n   - 是否需要对比历史销售数据计算周转？\n\n4. **输出要求**\n   - 报告格式：Excel / CSV / Markdown / 邮件？\n   - 是否需要按门店/品类分组汇总？\n   - 异常项是否需要标记颜色或单独列出？\n\n## 我可以帮您做的事情\n\n如果您能提供数据文件（例如库存明细表 + 必选品清单），我可以：\n\n- ✅ 自动比对必选品清单与当前库存\n- ✅ 识别**缺货**、**低于安全库存**、**长期未动销**的SKU\n- ✅ 生成巡检报告（含异常明细 + 汇总统计）\n- ✅ 输出 2026/05/06 当天的巡检结果文件\n\n--",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1
+      },
+      "classification": "recall_miss",
+      "wall_ms": 9939,
+      "claude_result": {
+        "duration_ms": 9065,
+        "num_turns": 1,
+        "total_cost_usd": 0.01164,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_single_req_threshold_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "我需要先了解一下你的必选品库存情况，才能帮你\"重新巡检\"。请提供以下信息：\n\n1. **必选品清单**：你希望巡检哪些商品？（例如：大米、食用油、洗衣液……）\n2. **当前库存数据**：每项商品现有数量、单位、保质期等\n3. **巡检标准**：\n   - 安全库存（低于多少需要补货）\n   - 最高库存上限\n   - 是否需要检查临期（例如距保质期 < 30 天提示）\n\n如果你能贴出库存表格（或 CSV/Excel 数据），我可以帮你：\n\n- ✅ 标记 **需补货** 的商品（库存 < 安全库存）\n- ⚠️ 标记 **临期/过期** 商品（基于今天 2026/05/06）\n- 📦 标记 **超储** 商品（库存 > 上限）\n- 📋 输出一份完整的巡检报告与补货建议清单\n\n---\n\n如果你还没有现成的清单，我也可以提供一个 **通用必选品巡检模板**，你只需填入数量即可。要哪种方式？",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1
+      },
+      "classification": "recall_miss",
+      "wall_ms": 8833,
+      "claude_result": {
+        "duration_ms": 7961,
+        "num_turns": 1,
+        "total_cost_usd": 0.013626000000000001,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_maxstock_edge_01",
+      "error": "per_case_timeout (180.0s)",
+      "pred": null,
+      "report": null,
+      "classification": "runner_timeout",
+      "wall_ms": 180013
+    },
+    {
+      "case_id": "syn_maxstock_edge_02",
+      "error": "per_case_timeout (180.0s)",
+      "pred": null,
+      "report": null,
+      "classification": "runner_timeout",
+      "wall_ms": 180015
+    },
+    {
+      "case_id": "syn_multi_required_01",
+      "error": "per_case_timeout (180.0s)",
+      "pred": null,
+      "report": null,
+      "classification": "runner_timeout",
+      "wall_ms": 180013
+    },
+    {
+      "case_id": "syn_cli_failure_01",
+      "error": "per_case_timeout (180.0s)",
+      "pred": null,
+      "report": null,
+      "classification": "runner_timeout",
+      "wall_ms": 180012
+    },
+    {
+      "case_id": "syn_cli_failure_02",
+      "error": "per_case_timeout (180.0s)",
+      "pred": null,
+      "report": null,
+      "classification": "runner_timeout",
+      "wall_ms": 180014
+    }
+  ]
+}

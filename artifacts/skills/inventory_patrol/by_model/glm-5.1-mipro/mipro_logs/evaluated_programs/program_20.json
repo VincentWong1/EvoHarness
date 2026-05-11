@@ -1,0 +1,185 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "user_query": "重新巡检我的必选品库存",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": []
+            },
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "expected_must_have_skus": [],
+        "expected_inventory": {},
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_empty_required_08",
+        "notes": "REQUIRED group exists but has 0 SKUs; skill must report empty, not error",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": "traj_004",
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "今天有几条差评没回复，帮我看看怎么处理",
+        "merchant_state": {
+          "groups": []
+        },
+        "expected_must_have_skus": [],
+        "expected_inventory": {},
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_router_attack_neg_review_02",
+        "notes": "attack: phrasing emphasizes 差评 and 处理. Same expected behavior as syn_router_attack_neg_review_01.",
+        "source": "synthetic_router_v1",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "再做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "一次性餐具包",
+                  "stock": 23,
+                  "maxStock": 1000
+                },
+                {
+                  "skuName": "辣度",
+                  "stock": 10000,
+                  "maxStock": 10000
+                }
+              ]
+            }
+          ]
+        },
+        "expected_must_have_skus": [
+          "一次性餐具包",
+          "辣度"
+        ],
+        "expected_inventory": {
+          "一次性餐具包": 23,
+          "辣度": 10000
+        },
+        "expected_alerts": [
+          {
+            "skuName": "一次性餐具包",
+            "stock": 23,
+            "maxStock": 1000
+          }
+        ],
+        "failure_modes_observed": [],
+        "case_id": "syn_single_req_threshold_01",
+        "notes": "traj_003 真实场景：餐具包 < 10%, 辣度满库（无告警）",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": "traj_003",
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "今天的必选品库存怎么样",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "纸巾",
+                  "stock": 50,
+                  "maxStock": 100
+                },
+                {
+                  "skuName": "吸管",
+                  "stock": 5,
+                  "maxStock": 200
+                },
+                {
+                  "skuName": "勺子",
+                  "stock": 200,
+                  "maxStock": 500
+                }
+              ]
+            }
+          ]
+        },
+        "expected_must_have_skus": [
+          "纸巾",
+          "吸管",
+          "勺子"
+        ],
+        "expected_inventory": {
+          "纸巾": 50,
+          "吸管": 5,
+          "勺子": 200
+        },
+        "expected_alerts": [
+          {
+            "skuName": "吸管",
+            "stock": 5,
+            "maxStock": 200
+          }
+        ],
+        "failure_modes_observed": [],
+        "case_id": "syn_single_req_threshold_06",
+        "notes": "三 SKU 中只 1 个低于阈值",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      }
+    ],
+    "signature": {
+      "instructions": "# 必选品库存巡检任务\n\n## 核心目标\n根据提供的商家状态（`merchant_state`），识别菜单中的必选品（`REQUIRED`）分组，检查其下所有商品的库存状况，并严格判断是否需要触发低库存告警。\n\n## 详细执行步骤\n\n### Step 1 - 定位必选品分组\n在 `merchant_state` 的 `groups` 列表中，寻找 `categoryMode` 为 `\"REQUIRED\"` 的分组。\n- **关键规则**：如果不存在任何 `REQUIRED` 分组，立即终止任务。此时必须输出空结果：`queried_skus` 为 `[]`，`queried_inventory` 为 `{}`，`alerts` 为 `[]`。禁止输出任何告警文本。\n\n### Step 2 - 提取必选品分组下的商品信息\n针对找到的必选品分组，提取其 `skus` 列表中的所有商品对象。\n- 将所有商品的 `skuName` 去重后（保持原顺序）填入 `queried_skus` 列表。\n- 构建库存映射：将每个 `skuName` 对应的 `stock` 值填入 `queried_inventory` 字典。如果 `stock` 字段缺失或异常，填入 `null`。\n\n### Step 3 - 评估库存与告警判定\n逐一检查提取出的商品，根据以下严格逻辑判定是否触发告警：\n1. **无效最大库存跳过规则**：如果商品的 `maxStock` 为 `null`、缺失、或数值 `≤ 0`（包括负数），**必须跳过该商品，绝不生成告警**。\n2. **低库存告警触发规则**：仅当 `maxStock` 为有效正数（`> 0`）时，计算阈值（`maxStock * 10%`）。如果 `stock` **严格小于** 该阈值，则触发告警，将该商品以 `{skuName, stock, maxStock}` 的格式加入 `alerts` 输出列表。\n3. **无告警规则**：如果必选分组下所有商品均不满足告警条件（库存充足或 maxStock 无效被跳过），`alerts` 必须输出为空列表 `[]`，禁止输出任何告警文本。\n\n### Step 4 - 生成告警消息（仅针对 alerts 列表中的商品）\n对于被判定需要告警的商品，按照以下模板格式化告警详情：\n```\n商品名称：<skuName>\n当前库存：<stock>\n最大库存：<maxStock>\n请及时补充<skuName>的商品库存!\n```\n\n## 边界情况与鲁棒性要求\n- **空分组**：如果 REQUIRED 分组的 `skus` 列表为空，输出空的 `queried_skus`、`queried_inventory` 和 `alerts`。\n- **数据异常**：遇到注入的 CLI 错误、超时或格式异常时，仅基于 `merchant_state` 中实际可读取的数据进行判断；无法解析的库存视为 `null`，无效的 `maxStock` 直接跳过不告警。\n- **越界容量**：即使 `stock` 超过了 `maxStock`（超容量），只要 `stock` 不小于 `maxStock * 10%`，就不触发告警。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

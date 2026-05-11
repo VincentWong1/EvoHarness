@@ -1,0 +1,7 @@
+{
+  "step_cap": 4,
+  "source": "baseline_v0",
+  "median_steps_v0": 2.0,
+  "formula": "max(1, round(median_steps_v0 * 2))",
+  "note": "Smoke-only baseline (synthetic GT, layer-2 mock gap). Re-run once real Langfuse traces + business DB GT are online before Phase F."
+}

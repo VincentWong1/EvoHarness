@@ -1,0 +1,7 @@
+{
+  "step_cap": 1,
+  "source": "baseline_v0_via_claude_cli",
+  "median_steps_v0": 0,
+  "formula": "max(1, round(median_v0 * 2))",
+  "note": "Smoke-only via claude CLI; layer-2 mock gap and synthetic GT still apply."
+}

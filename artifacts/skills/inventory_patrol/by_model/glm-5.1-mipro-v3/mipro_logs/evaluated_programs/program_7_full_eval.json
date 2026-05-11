@@ -1,0 +1,234 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_query": "必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品1",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "SKU-1A",
+                  "stock": 5,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr2",
+              "categoryName": "必选品2",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "SKU-2A",
+                  "stock": 80,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr3",
+              "categoryName": "必选品3",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "SKU-3A",
+                  "stock": 3,
+                  "maxStock": 50
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr4",
+              "categoryName": "必选品4",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "SKU-4A",
+                  "stock": 90,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr5",
+              "categoryName": "必选品5",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "SKU-5A",
+                  "stock": 1,
+                  "maxStock": 200
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "SKU-1A",
+          "SKU-2A",
+          "SKU-3A",
+          "SKU-4A",
+          "SKU-5A"
+        ],
+        "queried_inventory": {
+          "SKU-1A": 5,
+          "SKU-2A": 80,
+          "SKU-3A": 3,
+          "SKU-4A": 90,
+          "SKU-5A": 1
+        },
+        "alerts": [
+          {
+            "skuName": "SKU-1A",
+            "stock": 5,
+            "maxStock": 100
+          },
+          {
+            "skuName": "SKU-3A",
+            "stock": 3,
+            "maxStock": 50
+          },
+          {
+            "skuName": "SKU-5A",
+            "stock": 1,
+            "maxStock": 200
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "异常SKU",
+                  "stock": 50
+                },
+                {
+                  "skuName": "正常SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "正常SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "augmented": true,
+        "user_query": "重新巡检我的必选品库存",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "被影响SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ],
+          "injected_cli_failure": "timeout"
+        },
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "被影响SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      }
+    ],
+    "signature": {
+      "instructions": "# Required Items Inventory Patrol\n\n## Workflow\n\n### Step 1 - Identify REQUIRED Groups\nExamine the merchant state to find all menu groups where `categoryMode = REQUIRED`. \n- If no REQUIRED groups exist, return empty results for all output fields (`queried_skus: []`, `queried_inventory: {}`, `alerts: []`) and do not proceed further.\n\n### Step 2 - Extract SKU Information\nFor each REQUIRED group, extract all SKUs (items) within it. Collect their `skuName`, `stock` (current inventory), and `maxStock` (maximum inventory capacity).\n\n### Step 3 - Build Queried Data\n- `queried_skus`: Compile a deduplicated list of all `skuName` values from the REQUIRED groups, preserving their original order.\n- `queried_inventory`: Create a mapping of each `skuName` to its `stock` value. If `stock` is missing, null, or invalid (e.g., 'NaN'), map it to `null`.\n\n### Step 4 - Evaluate Stock and Generate Alerts\nFor each SKU, evaluate its inventory against the low-stock threshold:\n- If `maxStock` is missing, null, ≤ 0, or invalid, skip the item (do not generate an alert for it).\n- Otherwise, if `stock` < 10% of `maxStock` (i.e., `stock < maxStock * 0.1`), generate an alert.\n- `alerts`: Compile a list of dictionaries for all items that triggered the threshold. Each dictionary must strictly follow the format: `{\"skuName\": <skuName>, \"stock\": <stock>, \"maxStock\": <maxStock>}`.\n- If no items trigger the threshold, return an empty list for `alerts`.",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

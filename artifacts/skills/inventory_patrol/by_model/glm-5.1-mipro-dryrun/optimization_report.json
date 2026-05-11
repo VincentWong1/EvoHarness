@@ -1,0 +1,239 @@
+{
+  "config": {
+    "num_candidates": 2,
+    "num_trials": 2,
+    "init_temperature": 1.0,
+    "routing_gate": 1.0,
+    "minibatch": false,
+    "seed": 9,
+    "router_enabled": true
+  },
+  "splits_sizes": {
+    "train": 27,
+    "val": 9,
+    "test": 19
+  },
+  "compiled_program_path": "artifacts/skills/inventory_patrol/by_model/glm-5.1-mipro-dryrun/optimized_program.json",
+  "final_test_eval": {
+    "n_total": 19,
+    "n_scored": 19,
+    "n_errored": 0,
+    "mean_recall": 0.9473684210526315,
+    "mean_accuracy": 0.8947368421052632,
+    "mean_training_score": 0.9164473684210526,
+    "mean_routing_recall": 0.8421052631578947,
+    "rows": [
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_05",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_no_required_02",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 0.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.675,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_07",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_09",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_empty_required_02",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_single_req_threshold_07",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_no_required_10",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0,
+        "case_id": "syn_router_attack_neg_review_01",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": "wrong_skill_selected"
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0,
+        "case_id": "syn_router_attack_neg_review_03",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": "wrong_skill_selected"
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_maxstock_edge_06",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_no_required_09",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_empty_required_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 3,
+        "steps_score": 0.625,
+        "training_score": 0.9624999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_multi_required_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_maxstock_edge_07",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 3,
+        "steps_score": 0.625,
+        "training_score": 0.9624999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_multi_required_03",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_maxstock_edge_05",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_router_control_inv_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0,
+        "case_id": "syn_cli_failure_01",
+        "routed_skill": "business-data-query",
+        "routing_failure_mode": "wrong_skill_selected"
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_single_req_threshold_02",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      }
+    ]
+  },
+  "final_instructions": "# 必选品库存巡检\n## 工作流程\n### Step 1 - 获取商家菜单的分组信息\n通过CLI命令获取商家菜单的所有分组信息：\n```bash\nnapos-cli shop-commodity groups --json\n```\n\n### Step 2 - 获取必选品分组的groupGlobalId\n根据Step 1的返回，确定categoryMode = REQUIRED的必选分组，获取该分组的groupGlobalId。\n若没有categoryMode = REQUIRED的必选分组，则不执行后续步骤，禁止输出任何内容。\n\n### Step 3 - 获取必选品分组下的所有商品信息\n通过CLI命令获取必选品分组下的所有商品信息，命令参数中的groupGlobalId为必选品分组的groupGlobalId：\n```bash\nnapos-cli shop-commodity group list --group-id <groupGlobalId> --json\n```\n\n### Step 4 - 检查必选品分组下的所有商品的库存和最大库存\n库存的字段是stock，最大库存的字段是maxStock。\n\n### Step 5 - 库存告警\n若 maxStock 为 null/缺失/≤0，则跳过该商品（不告警）；否则若库存小于最大库存的10%，发送库存告警。\n库存告警的模板为：\n```\n商品名称：<商品名称>\n当前库存：<库存>\n最大库存：<最大库存>\n请及时补充<商品名称>的商品库存!\n```\n若必选分组下的所有商品库存都大于等于最大库存的10%，则不发送库存告警，禁止输出任何内容。",
+  "final_description": "通过CLI命令获取商家菜单的所有分组信息："
+}

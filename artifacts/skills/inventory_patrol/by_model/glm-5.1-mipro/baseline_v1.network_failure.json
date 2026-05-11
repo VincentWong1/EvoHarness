@@ -1,0 +1,1228 @@
+{
+  "version": "v1",
+  "aggregate": {
+    "n_total": 55,
+    "n_scored": 55,
+    "n_errored": 0,
+    "mean_recall": 0.38181818181818183,
+    "mean_accuracy": 0.38181818181818183,
+    "mean_training_score": 0.4436363636363636,
+    "median_steps": 0,
+    "p90_steps": 0.0,
+    "failure_attribution": {
+      "routing_no_match": 55
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_no_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 84
+    },
+    {
+      "case_id": "syn_no_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 74
+    },
+    {
+      "case_id": "syn_no_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_no_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 79
+    },
+    {
+      "case_id": "syn_no_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 82
+    },
+    {
+      "case_id": "syn_no_required_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 81
+    },
+    {
+      "case_id": "syn_no_required_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_no_required_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 90
+    },
+    {
+      "case_id": "syn_no_required_09",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 78
+    },
+    {
+      "case_id": "syn_no_required_10",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 87
+    },
+    {
+      "case_id": "syn_empty_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 78
+    },
+    {
+      "case_id": "syn_empty_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 83
+    },
+    {
+      "case_id": "syn_empty_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 93
+    },
+    {
+      "case_id": "syn_empty_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 98
+    },
+    {
+      "case_id": "syn_empty_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 88
+    },
+    {
+      "case_id": "syn_empty_required_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 79
+    },
+    {
+      "case_id": "syn_empty_required_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 80
+    },
+    {
+      "case_id": "syn_empty_required_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 96
+    },
+    {
+      "case_id": "syn_single_req_threshold_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 81
+    },
+    {
+      "case_id": "syn_single_req_threshold_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 81
+    },
+    {
+      "case_id": "syn_single_req_threshold_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 92
+    },
+    {
+      "case_id": "syn_single_req_threshold_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 81
+    },
+    {
+      "case_id": "syn_single_req_threshold_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 72
+    },
+    {
+      "case_id": "syn_single_req_threshold_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 86
+    },
+    {
+      "case_id": "syn_single_req_threshold_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 82
+    },
+    {
+      "case_id": "syn_single_req_threshold_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 87
+    },
+    {
+      "case_id": "syn_maxstock_edge_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 87
+    },
+    {
+      "case_id": "syn_maxstock_edge_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 78
+    },
+    {
+      "case_id": "syn_maxstock_edge_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 98
+    },
+    {
+      "case_id": "syn_maxstock_edge_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 74
+    },
+    {
+      "case_id": "syn_maxstock_edge_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 75
+    },
+    {
+      "case_id": "syn_maxstock_edge_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 74
+    },
+    {
+      "case_id": "syn_maxstock_edge_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 74
+    },
+    {
+      "case_id": "syn_multi_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 86
+    },
+    {
+      "case_id": "syn_multi_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 82
+    },
+    {
+      "case_id": "syn_multi_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 73
+    },
+    {
+      "case_id": "syn_multi_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 88
+    },
+    {
+      "case_id": "syn_multi_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 81
+    },
+    {
+      "case_id": "syn_cli_failure_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 85
+    },
+    {
+      "case_id": "syn_cli_failure_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 84
+    },
+    {
+      "case_id": "syn_cli_failure_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 74
+    },
+    {
+      "case_id": "syn_cli_failure_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_cli_failure_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 85
+    },
+    {
+      "case_id": "syn_cli_failure_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 76
+    },
+    {
+      "case_id": "syn_cli_failure_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 76
+    },
+    {
+      "case_id": "syn_cli_failure_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_cli_failure_09",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 87
+    },
+    {
+      "case_id": "syn_cli_failure_10",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_cli_failure_11",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 85
+    },
+    {
+      "case_id": "syn_cli_failure_12",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 77
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 75
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 88
+    },
+    {
+      "case_id": "syn_router_control_inv_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 78
+    },
+    {
+      "case_id": "syn_router_control_inv_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": null,
+        "routing_failure_mode": "no_skill_matched"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_no_match",
+      "wall_ms": 76
+    }
+  ]
+}

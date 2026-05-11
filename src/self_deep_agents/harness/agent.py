@@ -53,6 +53,23 @@ def _create_llm(config: LLMConfig) -> BaseChatModel:
             kwargs["base_url"] = "https://dashscope.aliyuncs.com/compatible-mode/v1"
         return ChatOpenAI(**kwargs)
 
+    elif config.provider == "modelserver":
+        from self_deep_agents.llm.modelserver_chat import ModelserverChatModel
+
+        ms_kwargs: dict[str, Any] = {
+            "model_name": config.model,
+            "temperature": config.temperature,
+            "max_new_tokens": config.max_tokens,
+            "top_p": config.top_p,
+            "top_k": config.top_k,
+            "enable_thinking": config.enable_thinking,
+            "output_type": config.output_type,
+            "local": config.local,
+        }
+        if config.config_path:
+            ms_kwargs["config_path"] = config.config_path
+        return ModelserverChatModel(**ms_kwargs)
+
     else:
         raise ValueError(f"Unsupported LLM provider: {config.provider}")
 

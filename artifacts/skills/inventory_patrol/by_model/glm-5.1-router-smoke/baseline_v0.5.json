@@ -1,0 +1,139 @@
+{
+  "version": "v0.5",
+  "aggregate": {
+    "n_total": 5,
+    "n_scored": 5,
+    "n_errored": 0,
+    "mean_recall": 1.0,
+    "mean_accuracy": 1.0,
+    "mean_training_score": 0.9749999999999999,
+    "median_steps": 2,
+    "p90_steps": 2.0,
+    "failure_attribution": {
+      "cli_error_unrecovered": 3,
+      "ok": 2
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_router_attack_neg_review_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前系统环境无法执行相关命令（napos-cli 与 merchant-helper-cli 均不可用），因此无法为您获取和处理未回复的差评。请检查工具环境配置或稍后再试。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 10163
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前系统环境暂不支持执行相关查询命令（napos-cli 与 merchant-helper-cli 命令不可用），无法为您获取未回复差评信息及生成智能回复。建议您稍后重试，或在系统环境就绪后再次请求处理差评。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 8288
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前环境无法执行相关命令（napos-cli 未找到或未模拟），因此无法获取商家未回复的差评信息并进行回复。请检查命令行工具是否可用或环境配置是否正确后重试。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 9037
+    },
+    {
+      "case_id": "syn_router_control_inv_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "餐具包"
+        ],
+        "queried_inventory": {
+          "餐具包": 100
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：餐具包\n当前库存：100\n最大库存：1000\n请及时补充餐具包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7168
+    },
+    {
+      "case_id": "syn_router_control_inv_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "一次性筷子",
+          "餐巾纸"
+        ],
+        "queried_inventory": {
+          "一次性筷子": 5,
+          "餐巾纸": 200
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：一次性筷子\n当前库存：5\n最大库存：1000\n请及时补充一次性筷子的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7258
+    }
+  ]
+}

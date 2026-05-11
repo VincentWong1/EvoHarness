@@ -40,3 +40,13 @@ npx skills add jackwener/opencli --skill smart-search
 ```markdonw
 The agent handles all the opencli browser commands internally — you just describe what you want done in natural language.
 ```
+
+## 数据结果存储信息
+
+|数据说明|存储地址|
+|:--|:--|
+|skill v0|/Users/wigi/PycharmProjects/openclaw_merchant_assistant/skills/inventory_patrol/skill.md|
+|skill v0.5|data/inventory_patrol/skill_v0.5.md|
+|raw testset|`data/inventory_patrol/eval_set.synthetic.jsonl`|
+|skill.v0 50 case result|`artifacts/skills/inventory_patrol/baseline_v0.json`|
+|skill.v0.5 50 case result|`artifacts/skills/inventory_patrol/baseline_v0.5.json`|

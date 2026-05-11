@@ -1,0 +1,6 @@
+#!/bin/bash
+# Bash wrapper so we can pin the Python interpreter to the repo's .venv.
+# The repo root is two levels up from this script.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+exec "$REPO_ROOT/.venv/bin/python" "$SCRIPT_DIR/_napos_cli_impl.py" "$@"

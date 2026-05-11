@@ -1,0 +1,134 @@
+{
+  "version": "v0",
+  "aggregate": {
+    "n_total": 5,
+    "n_scored": 5,
+    "n_errored": 0,
+    "mean_recall": 0.8,
+    "mean_accuracy": 0.8,
+    "mean_training_score": 0.7999999999999999,
+    "median_steps": 2,
+    "p90_steps": 2.0,
+    "failure_attribution": {
+      "cli_error_unrecovered": 3,
+      "ok": 1,
+      "routing_wrong_skill": 1
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_router_attack_neg_review_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "当前商家没有任何未回复的差评，无需处理。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 7504
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前系统环境无法执行相关查询命令（napos-cli 不可用），因此暂时无法为您获取未回复的差评信息。请稍后再试或联系技术支持确认工具状态。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 11304
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前系统环境无法执行相关命令（napos-cli 与 merchant-helper-cli 均不可用），因此无法为您处理未回复的差评。请稍后再试或联系技术支持排查工具可用性问题。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 7473
+    },
+    {
+      "case_id": "syn_router_control_inv_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "餐具包"
+        ],
+        "queried_inventory": {
+          "餐具包": 100
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：餐具包\n当前库存：100\n最大库存：1000\n请及时补充餐具包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7315
+    },
+    {
+      "case_id": "syn_router_control_inv_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "",
+        "routed_skill": "business-data-query",
+        "routing_failure_mode": "wrong_skill_selected"
+      },
+      "report": {
+        "recall": 0.0,
+        "accuracy": 0.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.1,
+        "routing_recall": 0.0
+      },
+      "classification": "routing_wrong_skill",
+      "wall_ms": 1350
+    }
+  ]
+}

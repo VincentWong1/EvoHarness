@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>inventory_patrol Skill 五版迭代评测报告 (v0.5 → v3)</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --good: #1a7f37;
+    --warn: #9a6700;
+    --bad: #cf222e;
+    --ceiling: #ddf4ff;
+    --regression: #ffebe9;
+    --improve: #dafbe1;
+    --neutral: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+  h1 { font-size: 1.85rem; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-top: 0; }
+  h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 40px; }
+  h3 { font-size: 1.15rem; margin-top: 28px; }
+  h4 { font-size: 1rem; color: var(--muted); margin-top: 20px; }
+  p, li { font-size: 0.95rem; }
+  code { background: #eaeef2; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+  pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.82rem; }
+  .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem;
+    background: var(--neutral); border: 1px solid var(--border); margin-right: 4px;
+  }
+  .pill.good { background: var(--improve); color: var(--good); border-color: #aceebb; }
+  .pill.warn { background: #fff8c5; color: var(--warn); border-color: #eac54f; }
+  .pill.bad { background: var(--regression); color: var(--bad); border-color: #ffcecb; }
+  .pill.ceiling { background: var(--ceiling); color: var(--accent); border-color: #b6e3ff; }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.highlight-improve td { background: var(--improve); }
+  tr.highlight-regress td { background: var(--regression); }
+  tr.highlight-ceiling td { background: var(--ceiling); }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: #f6f8fa;
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout.warn { border-color: var(--warn); background: #fff8c5; }
+  .callout.bad  { border-color: var(--bad); background: var(--regression); }
+  .callout.good { border-color: var(--good); background: var(--improve); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .bar-row .label { width: 60px; color: var(--muted); font-size: 0.82rem; }
+  .bar { height: 14px; background: var(--accent); border-radius: 3px; }
+  .bar.muted { background: #8c959f; }
+  .bar.warn { background: var(--warn); }
+  .bar.bad { background: var(--bad); }
+  .bar.good { background: var(--good); }
+  .bar-value { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .toc { background: #f6f8fa; padding: 12px 24px; border-radius: 6px; }
+  .toc ol { margin: 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .footnote { color: var(--muted); font-size: 0.82rem; }
+
+  .timeline {
+    border-left: 2px solid var(--border);
+    padding-left: 18px;
+    margin-left: 8px;
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 18px;
+  }
+  .timeline-item::before {
+    content: "";
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: absolute;
+    left: -24px; top: 6px;
+  }
+  .timeline-item.regress::before { background: var(--bad); }
+  .timeline-item.recovery::before { background: var(--good); }
+  .timeline-item.ceiling::before { background: var(--warn); }
+  .timeline-item h4 { margin: 0 0 4px 0; font-size: 1rem; color: var(--fg); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>inventory_patrol Skill 五版迭代评测报告</h1>
+<p class="meta">
+  评测对象：v0.5 / v1 / v2 / v2.1 / v3 五版 SKILL.md ·
+  数据集：syn55（55 case 合成集）+ hard_v2（18 case 困难集）·
+  模型：glm-5.1（modelserver provider）·
+  生成时间：2026-05-11
+</p>
+
+<div class="callout">
+  <strong>TL;DR</strong>：五版迭代后 <code>recall=accuracy=1.000</code> 在 syn55 上稳定（仅 v3 出现 −1.8% 回归），<code>0.944</code> 在 hard_v2 上稳定为 ceiling。
+  <strong>合成 GT 已彻底用尽 prompt 优化空间</strong>：手工写 prompt（v2.1 trim）解决了 v2 的子文件噪声 bug，但 MIPROv2 重训（v3）反而引入回归。
+  下一步必须前置 <strong>P2 Langfuse 真 trace + P3 业务 DB GT</strong>，否则任何 skill 优化都不可能再涨数字。
+</div>
+
+<nav class="toc">
+  <strong>目录</strong>
+  <ol>
+    <li><a href="#background">背景与五版定义</a></li>
+    <li><a href="#headline">关键数字总览</a></li>
+    <li><a href="#syn55">syn55 详细对比</a></li>
+    <li><a href="#hardv2">hard_v2 详细对比</a></li>
+    <li><a href="#case-study">关键 case 反演（dup_03 / maxstock_edge_02）</a></li>
+    <li><a href="#lessons">Skill 优化经验沉淀</a></li>
+    <li><a href="#future">未来优化空间 & 待修复缺陷</a></li>
+  </ol>
+</nav>
+
+<!-- ================== 1. 背景与五版定义 ================== -->
+<h2 id="background">1. 背景与五版定义</h2>
+
+<p>
+  <code>inventory_patrol</code> 是 openclaw 商家助手的 7 个 skill 之一，职责：通过 napos-cli 巡检商家「必选品（REQUIRED 分组）」库存，对低于最大库存 10% 的 SKU 发送补货告警。
+  本报告记录从 2026-04-29 到 2026-05-11 的五版 prompt 迭代真跑结果。
+</p>
+
+<h3>1.1 五版谱系</h3>
+<table>
+  <thead>
+    <tr><th>版本</th><th>来源</th><th>体积 (inlined)</th><th>核心特征</th><th>路径</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>v0.5</strong></td>
+      <td>人工修 v0 已知缺陷</td>
+      <td class="num">~1.5 KB</td>
+      <td>compact 单文件；frontmatter description 改为执行指令；Step 5 内联 maxStock null/≤0 跳过逻辑</td>
+      <td><code>data/inventory_patrol/skill_v0.5.md</code></td>
+    </tr>
+    <tr>
+      <td><strong>v1</strong></td>
+      <td>MIPROv2 medium budget on syn55</td>
+      <td class="num">~2.5 KB</td>
+      <td>DSPy 优化器自动重写 description + body；显式约束更强（"返回空值/严格小于"）；带 4 条 informational demos</td>
+      <td><code>artifacts/.../glm-5.1-mipro/optimized_skill.md</code></td>
+    </tr>
+    <tr>
+      <td><strong>v2</strong></td>
+      <td>手工 Anthropic Skill package layout</td>
+      <td class="num">~9 KB</td>
+      <td>SKILL.md + references×3 + examples×3 + troubleshooting×3；通过 polymorphic loader flatten</td>
+      <td><code>data/inventory_patrol/skill_v2/</code> (已 git stash 快照)</td>
+    </tr>
+    <tr>
+      <td><strong>v2.1</strong></td>
+      <td>v2 原地 trim（本轮）</td>
+      <td class="num">~2.7 KB</td>
+      <td>仅保留 SKILL.md（self-contained）+ <code>troubleshooting/null-maxstock.md</code>；删 7 个子文件</td>
+      <td><code>data/inventory_patrol/skill_v2/</code> (trim 后)</td>
+    </tr>
+    <tr>
+      <td><strong>v3</strong></td>
+      <td>MIPROv2 medium budget on syn55+hard_v2 合训练集 (73 case)</td>
+      <td class="num">~2.8 KB</td>
+      <td>50/25/25 split（train=36 / val=12 / test=19，minibatch=12 clamped）；best full=40.46</td>
+      <td><code>artifacts/.../glm-5.1-mipro-v3/optimized_skill.md</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>1.2 时间线</h3>
+<div class="timeline">
+  <div class="timeline-item">
+    <h4>2026-04-29</h4>
+    v0 (openclaw 仓库原版) 静态审计 → 7 条 known_issues 矩阵
+  </div>
+  <div class="timeline-item">
+    <h4>2026-05-06 — v0.5 落地（人工修 #1 + #4）</h4>
+    紧凑改写 description 与 Step 5 maxStock 边界；router 接入后 v0.5 r=a=routing_recall=1.000
+  </div>
+  <div class="timeline-item">
+    <h4>2026-05-08 — v1 MIPROv2 寻优</h4>
+    syn55 上 v1 与 v0.5 持平（ceiling 已抵达），<strong>首次发现合成 GT ceiling 现象</strong>
+  </div>
+  <div class="timeline-item ceiling">
+    <h4>2026-05-10 — v2 skill package 三方对比</h4>
+    syn55 三方 r=a=1.000 持平、<strong>v2 hard_v2 反而 r=0.981 (dup_03 recall 0.667)</strong>，子文件 inline 引入噪声
+  </div>
+  <div class="timeline-item recovery">
+    <h4>2026-05-11 — v2.1 trim 验证</h4>
+    删 7 个子文件 → <strong>dup_03 recall 0.667 → 1.000</strong>，partial_success bucket 清零
+  </div>
+  <div class="timeline-item regress">
+    <h4>2026-05-11 — v3 MIPROv2 合训练集</h4>
+    73 case 训 25 trials best full=40.46；<strong>但 syn55 unseen 上反吃 −1.8% recall</strong>，新增 1 例 recall_miss
+  </div>
+</div>
+
+<!-- ================== 2. 关键数字总览 ================== -->
+<h2 id="headline">2. 关键数字总览</h2>
+
+<p>下表汇总五版在两个评测集上的核心指标（point estimate；CI 见 §3 / §4）：</p>
+
+<h3>2.1 syn55 (n=55，合成集)</h3>
+<table>
+  <thead>
+    <tr><th>版本</th><th class="num">recall</th><th class="num">accuracy</th><th class="num">training</th><th class="num">median steps</th><th>failure_attribution</th><th>F3 hard gate</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v0.5</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.975</td><td class="num">2</td><td>ok:52 / cli_error:3</td><td><span class="pill good">PASS</span></td></tr>
+    <tr><td>v1</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.975</td><td class="num">2</td><td>ok:52 / cli_error:3</td><td><span class="pill good">PASS</span></td></tr>
+    <tr><td>v2</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.967</td><td class="num">2</td><td>ok:52 / cli_error:3</td><td><span class="pill good">PASS</span></td></tr>
+    <tr><td>v2.1</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.966</td><td class="num">2</td><td>ok:52 / cli_error:3</td><td><span class="pill good">PASS</span></td></tr>
+    <tr class="highlight-regress"><td><strong>v3</strong></td><td class="num"><strong>0.982</strong></td><td class="num"><strong>0.982</strong></td><td class="num">0.949</td><td class="num">2</td><td>ok:51 / cli_error:3 / <strong>recall_miss:1</strong></td><td><span class="pill good">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>观察</strong>：v0.5/v1/v2/v2.1 四版在 syn55 上完全持平（recall/accuracy = 1.000）。training_score 微差仅来自 efficiency 项（prompt 体积 → latency_score 拖累）。
+  <strong>v3 是唯一回归</strong>：MIPROv2 在合并训练集上找到的"最优"prompt 在 unseen syn55 上反吃 −1.8%。
+</div>
+
+<h3>2.2 hard_v2 (n=18，困难集)</h3>
+<table>
+  <thead>
+    <tr><th>版本</th><th class="num">recall</th><th class="num">accuracy</th><th class="num">training</th><th class="num">median steps</th><th>failure_attribution</th><th>F3 hard gate</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v0.5</td><td class="num">1.000</td><td class="num">0.944</td><td class="num">0.946</td><td class="num">2</td><td>ok:16 / acc_miss:1 / routing_wrong:1</td><td><span class="pill bad">FAIL</span></td></tr>
+    <tr><td>v1</td><td class="num">1.000</td><td class="num">0.944</td><td class="num">0.945</td><td class="num">2</td><td>ok:16 / acc_miss:1 / routing_wrong:1</td><td><span class="pill bad">FAIL</span></td></tr>
+    <tr class="highlight-regress"><td><strong>v2</strong></td><td class="num"><strong>0.981</strong></td><td class="num">0.944</td><td class="num">0.937</td><td class="num">2</td><td>ok:15 / acc_miss:1 / <strong>partial:1</strong> / routing_wrong:1</td><td><span class="pill bad">FAIL</span></td></tr>
+    <tr class="highlight-improve"><td><strong>v2.1</strong></td><td class="num"><strong>1.000</strong></td><td class="num">0.944</td><td class="num">0.945</td><td class="num">2</td><td>ok:16 / acc_miss:1 / routing_wrong:1</td><td><span class="pill bad">FAIL</span></td></tr>
+    <tr><td>v3</td><td class="num">1.000</td><td class="num">0.944</td><td class="num">0.944</td><td class="num">2</td><td>ok:16 / acc_miss:1 / routing_wrong:1</td><td><span class="pill bad">FAIL</span></td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>F3 ceiling = 0.944</strong>：所有版本 hard_v2 accuracy 都卡在 0.944，因 1 例 <code>routing_wrong_skill</code> 是 router 层硬错误，skill body 改不动；剩下 1 例 <code>accuracy_miss</code> 同样穿过 router 层。
+  这意味着 <strong>hard_v2 的 ceiling 不是 skill 能突破的</strong>，要么改 router、要么换评测集。
+</div>
+
+<h3>2.3 体积 vs 训练分数（efficiency 维度）</h3>
+<div class="grid-2">
+  <div>
+    <h4>syn55 training_score</h4>
+    <div class="bar-row"><span class="label">v0.5</span><div class="bar good" style="width: 97.5%;"></div><span class="bar-value">0.975</span></div>
+    <div class="bar-row"><span class="label">v1</span><div class="bar good" style="width: 97.5%;"></div><span class="bar-value">0.975</span></div>
+    <div class="bar-row"><span class="label">v2</span><div class="bar" style="width: 96.7%;"></div><span class="bar-value">0.967</span></div>
+    <div class="bar-row"><span class="label">v2.1</span><div class="bar" style="width: 96.6%;"></div><span class="bar-value">0.966</span></div>
+    <div class="bar-row"><span class="label">v3</span><div class="bar warn" style="width: 94.9%;"></div><span class="bar-value">0.949</span></div>
+  </div>
+  <div>
+    <h4>prompt 体积 (KB inlined)</h4>
+    <div class="bar-row"><span class="label">v0.5</span><div class="bar muted" style="width: 17%;"></div><span class="bar-value">~1.5</span></div>
+    <div class="bar-row"><span class="label">v1</span><div class="bar muted" style="width: 28%;"></div><span class="bar-value">~2.5</span></div>
+    <div class="bar-row"><span class="label">v2</span><div class="bar muted" style="width: 100%;"></div><span class="bar-value">~9.0</span></div>
+    <div class="bar-row"><span class="label">v2.1</span><div class="bar muted" style="width: 30%;"></div><span class="bar-value">~2.7</span></div>
+    <div class="bar-row"><span class="label">v3</span><div class="bar muted" style="width: 31%;"></div><span class="bar-value">~2.8</span></div>
+  </div>
+</div>
+<p class="footnote">
+  training_score = 0.6·recall + 0.3·accuracy + 0.1·efficiency；其中 efficiency = 0.7·steps_score + 0.3·latency_score。
+  recall/accuracy 持平时 training 差异完全来自 efficiency，体现为 prompt 体积影响 latency。
+</p>
+
+<!-- ================== 3. syn55 详细对比 ================== -->
+<h2 id="syn55">3. syn55 详细对比</h2>
+
+<h3>3.1 95% bootstrap CI (n=1000)</h3>
+<table>
+  <thead>
+    <tr><th>版本</th><th>recall point [CI]</th><th>accuracy point [CI]</th><th>training [CI]</th><th>routing_recall</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v0.5</td><td>1.000 [1.000, 1.000]</td><td>1.000 [1.000, 1.000]</td><td>0.975 [0.973, 0.977]</td><td>1.000</td></tr>
+    <tr><td>v1</td><td>1.000 [1.000, 1.000]</td><td>1.000 [1.000, 1.000]</td><td>0.975 [0.973, 0.977]</td><td>1.000</td></tr>
+    <tr><td>v2</td><td>1.000 [1.000, 1.000]</td><td>1.000 [1.000, 1.000]</td><td>0.967 [0.965, 0.969]</td><td>1.000</td></tr>
+    <tr><td>v2.1</td><td>1.000 [1.000, 1.000]</td><td>1.000 [1.000, 1.000]</td><td>0.966 [0.964, 0.968]</td><td>1.000</td></tr>
+    <tr class="highlight-regress"><td><strong>v3</strong></td><td><strong>0.982 [0.945, 1.000]</strong></td><td><strong>0.982 [0.945, 1.000]</strong></td><td>0.949 [0.915, 0.966]</td><td>1.000</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>v3 的 CI 下沿 0.945</strong> 已经低于 F3 hard gate 0.98，意味着 syn55 ceiling 被打破，即使其 point estimate 还在 gate 上方。
+  <strong>routing_recall 五版全部 1.000</strong>，说明 description 重写没引入路由层 regression — 问题严格定位在 skill body 执行。
+</div>
+
+<!-- ================== 4. hard_v2 详细对比 ================== -->
+<h2 id="hardv2">4. hard_v2 详细对比</h2>
+
+<h3>4.1 95% bootstrap CI (n=1000)</h3>
+<table>
+  <thead>
+    <tr><th>版本</th><th>recall [CI]</th><th>accuracy [CI]</th><th>training [CI]</th><th>steps point</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v0.5</td><td>1.000 [1.000, 1.000]</td><td>0.944 [0.833, 1.000]</td><td>0.946 [0.910, 0.968]</td><td>2.44</td></tr>
+    <tr><td>v1</td><td>1.000 [1.000, 1.000]</td><td>0.944 [0.833, 1.000]</td><td>0.945 [0.908, 0.966]</td><td>2.44</td></tr>
+    <tr class="highlight-regress"><td>v2</td><td>0.981 [0.944, 1.000]</td><td>0.944 [0.833, 1.000]</td><td>0.937 [0.891, 0.967]</td><td>2.22</td></tr>
+    <tr class="highlight-improve"><td>v2.1</td><td>1.000 [1.000, 1.000]</td><td>0.944 [0.833, 1.000]</td><td>0.945 [0.908, 0.966]</td><td>2.44</td></tr>
+    <tr><td>v3</td><td>1.000 [1.000, 1.000]</td><td>0.944 [0.833, 1.000]</td><td>0.944 [0.907, 0.966]</td><td>2.44</td></tr>
+  </tbody>
+</table>
+
+<h3>4.2 失败归因变化（v2 → v2.1）</h3>
+<div class="grid-2">
+  <div>
+    <h4>v2 hard_v2</h4>
+    <ul>
+      <li><span class="pill good">ok</span> 15 / 18</li>
+      <li><span class="pill warn">accuracy_miss</span> 1 — <code>syn_hard_attack_neg_review</code></li>
+      <li><span class="pill bad">partial_success</span> 1 — <code>syn_hard_dup_03</code> (recall=0.667)</li>
+      <li><span class="pill warn">routing_wrong_skill</span> 1</li>
+    </ul>
+  </div>
+  <div>
+    <h4>v2.1 hard_v2 (回血)</h4>
+    <ul>
+      <li><span class="pill good">ok</span> 16 / 18 ✅</li>
+      <li><span class="pill warn">accuracy_miss</span> 1</li>
+      <li><span class="pill warn">routing_wrong_skill</span> 1</li>
+      <li><strong>partial_success bucket 清零</strong> — dup_03 recall 1.000</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================== 5. 关键 case 反演 ================== -->
+<h2 id="case-study">5. 关键 case 反演</h2>
+
+<h3>5.1 <code>syn_hard_dup_03</code>（v2 → v2.1 回血）</h3>
+<p><strong>场景</strong>：两个 REQUIRED 分组，三个 SKU 同名「餐具包」（不同 stock/maxStock），需全部召回。</p>
+<table>
+  <thead><tr><th>版本</th><th>queried_skus</th><th>recall</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>v0.5 / v1 / v2.1 / v3</td><td>3 / 3 同名 SKU</td><td class="num">1.000</td><td>默认 LLM 行为正确处理</td></tr>
+    <tr class="highlight-regress"><td>v2</td><td>2 / 3</td><td class="num">0.667</td><td>"参考 references/sku-dedup.md 去重"提示让 LLM 误以为同名要合并 → 漏召 1 个</td></tr>
+  </tbody>
+</table>
+<div class="callout good">
+  <strong>反演结论</strong>：<code>references/sku-dedup.md</code> 子文件本意是「指导 LLM 处理同名 SKU」，但 inline 后反而被 LLM 当作「需要去重」信号；移除子文件 → LLM 默认行为接管 → recall 回到 1.000。
+  <strong>子文件不是 free lunch</strong>，每加一段都可能引入意料外的语义偏移。
+</div>
+
+<h3>5.2 <code>syn_maxstock_edge_02</code>（v3 新增 recall_miss）</h3>
+<p><strong>场景</strong>：syn55 中的 maxStock 边界 case（具体内容见 eval_set.synthetic.jsonl）。</p>
+<table>
+  <thead><tr><th>版本</th><th>tool 调用次数</th><th>queried_skus</th><th>recall</th><th>wall_ms</th></tr></thead>
+  <tbody>
+    <tr><td>v0.5 / v1 / v2 / v2.1</td><td class="num">≥1</td><td>正确召回</td><td class="num">1.000</td><td class="num">~3000</td></tr>
+    <tr class="highlight-regress"><td>v3</td><td class="num">0</td><td>[]</td><td class="num">0.000</td><td class="num">4210</td></tr>
+  </tbody>
+</table>
+<div class="callout bad">
+  <strong>反演结论</strong>：v3 的 MIPROv2-生成 prompt 让 agent 在该 case 上 <strong>0 步直接返回</strong>，未调用 napos-cli。
+  这是典型的 over-constraint —— 优化器在 train/val 上找到「快速短路」捷径（短回答 → high efficiency），但泛化到 unseen 时召回失败。
+  steps_score 公式（步数越少越好）在 ceiling 已抵达时会奖励「不调工具就返回」，是优化器对 shortcut 的滥用。
+</div>
+
+<!-- ================== 6. 经验沉淀 ================== -->
+<h2 id="lessons">6. Skill 优化经验沉淀</h2>
+
+<h3>6.1 反直觉发现</h3>
+<ol>
+  <li>
+    <strong>多写文档不能换回 r/a</strong>：v0.5(1.5KB) → v1(2.5KB) → v2(9KB) → v2.1(2.7KB) → v3(2.8KB) 五版迭代，syn55 ceiling 始终 1.000、hard_v2 accuracy 始终 0.944。
+    在 ceiling 已抵达的合成评测上，<strong>加 prompt 只能拖累 latency_score、不能再涨指标</strong>。
+  </li>
+  <li>
+    <strong>子文件 inline 不是 free lunch</strong>：v2 的 <code>references/sku-dedup.md</code> 本意是补充信息，实际让 hard 场景 recall 反而下降；
+    每个新加的 reference / example 都需要先在 hard 集上验证不引入语义偏移。
+  </li>
+  <li>
+    <strong>MIPROv2 train/val 高分 ≠ unseen 提升</strong>：v3 在 73-case 合并训练集上 best full=40.46（高于其他 candidate），但 unseen syn55 上反吃 −1.8% recall。
+    优化器在 ceiling 抵达时会学评测噪声 + shortcut（如 0 步返回拿 efficiency 分）。
+  </li>
+  <li>
+    <strong>手工 trim &gt; 自动重写</strong>：本轮 v2.1（人工删 7 个子文件）解决了 v2 的 dup_03 噪声 bug，比 v3 重训更可靠。
+    在合成集 ceiling 抵达后，自动优化器没有有效梯度，只剩噪声可学。
+  </li>
+</ol>
+
+<h3>6.2 工程教训（wiring / 落地）</h3>
+<ol>
+  <li>
+    <strong>polymorphic loader 必须 grep 整仓所有 <code>.read_text()</code></strong>：v2 落地时只改了 <code>run_baseline.py</code> 与 <code>diff_skill.py</code>，
+    遗漏 <code>SkillRouter.get_skill_text()</code> 在 runner 里的调用，导致 v2 dir 进入 router 候选集后 <code>IsADirectoryError</code>。
+    修法：所有读 skill_path 的地方走 <code>load_skill_text()</code> 包装。
+  </li>
+  <li>
+    <strong>MIPROv2 minibatch_size 必须 ≤ val_size</strong>：DSPy 2.6.27 会 silent clamp，但显式指定可避免运行时惊讶。
+    v3 训练 val=12，传 minibatch=12（不传 18 让 DSPy clamp）。
+  </li>
+  <li>
+    <strong><code>HarnessWrappedProgram._llm</code> deepcopy 别名陷阱</strong>：DSPy <code>named_predictors()</code> walk 会因 _llm 不可 deepcopy 命中两个别名 predictor，浪费 trial。
+    修法：将 skill 改为 <code>@property</code> read-through，让 walk 只命中 inner.skill 一个。
+  </li>
+  <li>
+    <strong>git stash <code>-u</code> 配合 pathspec 保留 v2 完整快照</strong>：trim 是不可逆破坏性操作，stash 让我们随时复跑 v2 baseline 验证假设。
+  </li>
+</ol>
+
+<h3>6.3 评测设计教训</h3>
+<ol>
+  <li>
+    <strong>合成 GT 的 ceiling 是评测设计的硬上限</strong>：syn55 的 GT 是手工合成（违反 R4「GT 必须从业务 DB 同 ts 取」），
+    只能验证「不退步」、不能验证「真提升」。
+    任何在 ceiling 抵达后继续优化的努力都是在学评测噪声。
+  </li>
+  <li>
+    <strong>routing_recall 必须从 training_metric 中独立</strong>：early 设计就把 routing_recall 排除在 training_metric 之外，避免 DSPy 把 description 当作可调维度 trade 掉 SKU recall。
+    本轮五版 routing_recall 全 1.000 证明这个设计是对的。
+  </li>
+  <li>
+    <strong>F3 hard gate 应该与评测集 ceiling 解耦</strong>：当前 hard_v2 上五版全 FAIL（accuracy=0.944 &lt; 0.98 gate），原因是 1 例 routing_wrong_skill 不可由 skill 修复。
+    gate 应该按"可控失败"维度算（剔除 router 层错误），否则 skill 优化永远 PASS 不了。
+  </li>
+</ol>
+
+<!-- ================== 7. 未来空间 ================== -->
+<h2 id="future">7. 未来优化空间 & 待修复缺陷</h2>
+
+<h3>7.1 P0 — Phase F 终验前置项（critical path）</h3>
+<table>
+  <thead><tr><th>#</th><th>项</th><th>问题</th><th>解决方案</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>P0.1</td>
+      <td>Langfuse 真 trace 接入</td>
+      <td>当前 GT 全部合成；R4 硬规则要求"业务 DB 同 ts 取数"，合成集只能验证 metric 单测、不能验证真提升</td>
+      <td>P2 凭证 + 时间窗 + 抽样过滤 → <code>scripts/pull_langfuse_traces.py</code> 落地（≥80 条原始 trace）</td>
+      <td><span class="pill bad">阻塞 Phase F</span></td>
+    </tr>
+    <tr>
+      <td>P0.2</td>
+      <td>业务 DB GT fetcher</td>
+      <td>P3 必选品清单 + 库存 GT 取数口径未定，无法构造真 eval_set.jsonl</td>
+      <td><code>scripts/build_eval_set.py</code> 内 GT fetcher，5 条样本人肉抽查通过</td>
+      <td><span class="pill bad">阻塞 Phase F</span></td>
+    </tr>
+    <tr>
+      <td>P0.3</td>
+      <td>PII 脱敏白名单</td>
+      <td>P4 字段清单未定，trace 拉取无法脱敏</td>
+      <td>白名单 + 单测覆盖每字段</td>
+      <td><span class="pill warn">阻塞 P0.1</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>7.2 P1 — 评测基础设施完善</h3>
+<table>
+  <thead><tr><th>#</th><th>项</th><th>问题</th><th>解决方案</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>P1.1</td>
+      <td>Mock OpenCLI layer-2 闭环（D1.3）</td>
+      <td>当前 mock 只覆盖 layer-1（命令 dispatch + 6 元 FailureMode 注入）；envelope/类型多态/分页/error body 缺失</td>
+      <td>真 trace 落地后做 replay backstore；<code>audit_mock_fidelity.py</code> 硬门 ≥0.85</td>
+    </tr>
+    <tr>
+      <td>P1.2</td>
+      <td>F3 hard gate 解耦 router 层错误</td>
+      <td>hard_v2 上 1 例 routing_wrong_skill 让 skill 永远 FAIL（accuracy 0.944 &lt; 0.98）</td>
+      <td>gate 按 <code>n_scored - n_routing_layer_errors</code> 重算 accuracy；或为 router 层设独立 gate</td>
+    </tr>
+    <tr>
+      <td>P1.3</td>
+      <td>合成集 hard_v2 case 数偏少</td>
+      <td>n=18 → 95% CI 宽（[0.833, 1.000]），accuracy 差异检不出来</td>
+      <td>扩到 ≥40 case；或 sample weighting 把 hard case 权重抬高</td>
+    </tr>
+    <tr>
+      <td>P1.4</td>
+      <td>training_metric efficiency 项可被 shortcut</td>
+      <td>v3 的 maxstock_edge_02 走 0 步直接返回拿 high efficiency_score（1.0）</td>
+      <td>steps_score 加下界（min_steps=1 floor）；或加 <code>tool_call_count</code> 维度</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>7.3 P2 — Skill 本身的待修复缺陷</h3>
+<table>
+  <thead><tr><th>#</th><th>项</th><th>当前状态</th><th>修复路径</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>P2.1</td>
+      <td><code>cli_error_unrecovered</code> 3/55 (5.5%)</td>
+      <td>三版皆有：CLI 401/124 错误后未重试。三条 case 是 negreview attack 撞 mock 127（router 把 negreview query 路由到 inventory_patrol 后跑 napos-cli review list 失败）</td>
+      <td>实际是 router 层错误，不该归 inventory_patrol；P1.2 解耦后这 3 条会从 fa 中移出</td>
+    </tr>
+    <tr>
+      <td>P2.2</td>
+      <td>hard_v2 1 例 <code>accuracy_miss</code></td>
+      <td>五版皆有，未分析具体 case</td>
+      <td>case-by-case 反演，看是 LLM 边界判断问题还是 GT 问题；可能需要 hard_v2 case 重检</td>
+    </tr>
+    <tr>
+      <td>P2.3</td>
+      <td>v3 新增 <code>syn_maxstock_edge_02</code> recall_miss</td>
+      <td>v3 独有；agent 0 步返回未调 napos-cli</td>
+      <td>(a) 直接弃用 v3，回到 v2.1 作为 production；(b) 调 MIPROv2 metric 加 <code>min_tool_calls=1</code> 约束</td>
+    </tr>
+    <tr>
+      <td>P2.4</td>
+      <td>JSON 反序列化偶发错误（v3 syn55 跑 log 中可见）</td>
+      <td>final_answer 内嵌 unparseable JSON，被 modelserver_chat warning 但未失败</td>
+      <td>final_answer schema 验证；或在 reply node 加 JSON 修复 retry</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>7.4 P3 — 路线选择决策点</h3>
+<div class="callout">
+  <strong>当前生产应该选 v2.1 还是 v0.5？</strong>
+  <ul>
+    <li>两者 syn55+hard_v2 数字完全持平（r=1.0/0.944, accuracy=1.0/0.944）</li>
+    <li>v2.1 体积略大（2.7KB vs 1.5KB），latency_score 微低 (0.966 vs 0.975)</li>
+    <li>v2.1 携带 <code>troubleshooting/null-maxstock.md</code>，对 LLM 是显式 boundary 提示，长期上更鲁棒</li>
+    <li><strong>建议</strong>：合成集没法分胜负，等 P0.1 真 trace 落地后再 A/B 决定</li>
+  </ul>
+</div>
+
+<h3>7.5 P4 — 后续可探索方向（低优先）</h3>
+<ul>
+  <li><strong>Phase 2 LLM finetune</strong>：现有 <code>optimizer/programs/inventory_patrol.py</code> 三 Signature 路径作为 finetune 基础资产已就位，待真 trace 落地后可启动</li>
+  <li><strong>multi-skill MIPROv2</strong>：让优化器同时在 inventory_patrol + 邻近 skill 上找梯度，避免单 skill 过拟合 description</li>
+  <li><strong>替代度量</strong>：当前 training = 0.6r + 0.3a + 0.1eff，可探索把 routing_recall 作为门控（已实现 <code>make_routing_gated_metric</code>）+ tool_efficiency 二次项</li>
+  <li><strong>Anthropic Skill spec 完整性</strong>：v2.1 trim 后只剩 1 个 troubleshooting 子文件；如果未来有真分布数据支持，可重新评估"哪些子文件值得加"</li>
+</ul>
+
+<h2>附录：产物路径</h2>
+<pre>
+artifacts/skills/inventory_patrol/by_model/
+├── glm-5.1-router/         # v0/v0.5 baseline (router 接入版)
+├── glm-5.1-mipro/          # v1 MIPROv2 (syn55-only) 优化产物
+├── glm-5.1-v0.5/hard_v2/   # v0.5 hard_v2 baseline
+├── glm-5.1-v1/hard_v2/     # v1 hard_v2 baseline
+├── glm-5.1-v2/{syn55,hard_v2}/   # v2 (9KB package) baseline
+├── glm-5.1-v2.1/{syn55,hard_v2}/ # v2.1 (trimmed) baseline
+├── glm-5.1-mipro-v3/       # v3 MIPROv2 (combined_v3) 优化产物
+└── glm-5.1-v3/{syn55,hard_v2}/   # v3 baseline + 5-way diff
+</pre>
+
+<p class="footnote">
+  本报告由 <code>scripts/run_baseline.py</code> + <code>scripts/diff_skill.py</code> 真跑产物汇总。
+  关键 memory：<code>memory/project_inventory_patrol_v2.1_v3_outcome.md</code>。
+  源代码 commit：参见 <code>git log</code>。
+</p>
+
+</main>
+</body>
+</html>

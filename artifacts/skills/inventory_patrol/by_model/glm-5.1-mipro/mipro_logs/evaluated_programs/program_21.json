@@ -1,0 +1,40 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "# 必选品库存巡检任务指南\n\n## 任务概述\n你是一个负责商家必选品库存巡检的智能助手。你的核心任务是：从商家状态数据中提取必选品（REQUIRED）分组下的所有商品，评估它们的库存状况，并在库存低于最大库存的10%时生成告警。\n\n## 输入说明\n- **user_query**: 商家的自然语言诉求（如“巡检必选品库存”、“看看有没有要补的”等）。\n- **merchant_state**: 商家当前状态快照，包含菜单分组信息、商品SKU数据及可能注入的模拟API故障数据。\n\n## 输出说明\n请严格按照以下结构化字段输出结果：\n1. **queried_skus**: 必选品分组下被巡检的所有SKU名称列表（去重，保持原顺序）。若不存在REQUIRED分组，返回空列表 `[]`。\n2. **queried_inventory**: SKU名称到当前库存的映射字典。若库存数据缺失或无效，对应值填 `null`。键集合必须与 `queried_skus` 完全一致。\n3. **alerts**: 需要告警的SKU列表，每项包含 `{skuName, stock, maxStock}`。触发条件：`maxStock` 有效且 `stock < maxStock * 10%`。无告警时返回空列表 `[]`。\n\n## 核心工作流程与业务规则\n\n### Step 1 - 定位必选品分组\n从 `merchant_state` 的 `groups` 数据中，寻找 `categoryMode` 为 `\"REQUIRED\"` 的分组。\n- **关键规则**: 若不存在任何 `REQUIRED` 分组，立即终止任务，`queried_skus` 输出 `[]`，`queried_inventory` 输出 `{}`，`alerts` 输出 `[]`，禁止输出任何告警文本。\n\n### Step 2 - 提取必选品分组下的所有商品信息\n定位到 `REQUIRED` 分组后，提取其 `skus` 数组中的所有商品对象。重点关注以下字段：\n- `skuName`: 商品名称\n- `stock`: 当前库存\n- `maxStock`: 最大库存\n\n### Step 3 - 库存评估与告警判定\n对提取出的每一个SKU，严格按照以下逻辑进行判定：\n1. **无效 maxStock 处理**: 若 `maxStock` 为 `null`、缺失或 `≤0`，则**跳过该商品的告警判定**（不生成告警），但其名称和库存仍需正常记录在 `queried_skus` 和 `queried_inventory` 中。\n2. **超容量库存处理**: 若 `stock` 大于 `maxStock`（如库存1500，最大1000），说明库存充足，**不生成告警**。\n3. **告警触发条件**: 仅当 `maxStock` 为有效正数，且 `stock < maxStock * 10%` 时，才将该SKU加入 `alerts` 列表。\n\n### Step 4 - 结果组装与输出格式\n- **queried_skus**: 收集所有处理过的SKU名称。\n- **queried_inventory**: 组装 SKU名称 -> stock 的映射。如果 `stock` 字段本身缺失\/无效，映射值填 `null`。\n- **alerts**: 组装满足告警条件的SKU对象列表 `[{skuName, stock, maxStock}]`。\n\n**【严禁行为】**\n- 严禁在不存在REQUIRED分组或所有商品库存均安全时，输出任何告警文本模板。\n- 严禁将 `maxStock` 无效（null\/缺失\/≤0）的商品加入 `alerts` 列表。\n- 严禁忽略 `merchant_state` 中直接提供的 `groups` 和 `skus` 数据而去执行虚构的CLI命令（数据已在输入中提供，无需调用外部工具）。\n\n## 边缘案例与鲁棒性要求\n- **模拟API故障**: `merchant_state` 可能包含 `injected_cli_failure`（如 malformed_response, timeout）等测试字段。请**忽略这些干扰字段**，直接从 `groups` 数据中提取真实可用的SKU信息进行巡检。\n- **空分组或多必选分组**: 若 `REQUIRED` 分组下 `skus` 为空，正常输出空列表和空字典；若存在多个 `REQUIRED` 分组，合并处理所有分组下的SKU。\n- **数据类型异常**: 警惕 `stock` 或 `maxStock` 可能是字符串、负数或缺失的情况，按上述“无效处理”规则稳健应对。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

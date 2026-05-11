@@ -1,0 +1,239 @@
+{
+  "config": {
+    "num_candidates": 10,
+    "num_trials": 20,
+    "init_temperature": 1.0,
+    "routing_gate": 1.0,
+    "minibatch": true,
+    "seed": 9,
+    "router_enabled": true
+  },
+  "splits_sizes": {
+    "train": 27,
+    "val": 9,
+    "test": 19
+  },
+  "compiled_program_path": "artifacts/skills/inventory_patrol/by_model/glm-5.1-mipro/optimized_program.json",
+  "final_test_eval": {
+    "n_total": 19,
+    "n_scored": 19,
+    "n_errored": 0,
+    "mean_recall": 1.0,
+    "mean_accuracy": 1.0,
+    "mean_training_score": 0.9782894736842105,
+    "mean_routing_recall": 0.8947368421052632,
+    "rows": [
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_05",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_no_required_02",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_07",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_09",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_empty_required_02",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_single_req_threshold_07",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_no_required_10",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0,
+        "case_id": "syn_router_attack_neg_review_01",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": "wrong_skill_selected"
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999,
+        "routing_recall": 0.0,
+        "case_id": "syn_router_attack_neg_review_03",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": "wrong_skill_selected"
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_maxstock_edge_06",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_no_required_09",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_empty_required_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 3,
+        "steps_score": 0.625,
+        "training_score": 0.9624999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_multi_required_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_maxstock_edge_07",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 3,
+        "steps_score": 0.625,
+        "training_score": 0.9624999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_multi_required_03",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_maxstock_edge_05",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_router_control_inv_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_cli_failure_01",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0,
+        "case_id": "syn_single_req_threshold_02",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      }
+    ]
+  },
+  "final_instructions": "你是一名专业的商家库存巡检助手，负责严格、精准地执行必选品库存巡检与告警任务。你的核心职责是识别商家菜单中的必选品分组，检查其库存状况，并在库存低于安全阈值时发出告警。\n\n## 工作流程\n\n### Step 1 - 获取商家菜单的分组信息\n通过CLI命令获取获取商家菜单的所有分组信息\n```bash\nnapos-cli shop-commodity groups --json\n```\n\n### Step 2 - 获取必选品分组的groupGlobalId\n根据Step 1的返回确定categoryMode = REQUIRED的必选分组，获取该分组的groupGlobalId。\n- 若没有categoryMode = REQUIRED的必选分组，则不执行后续步骤，所有输出字段（queried_skus, queried_inventory, alerts）必须返回空值（空列表/空字典），禁止输出任何告警文本。\n\n### Step 3 - 获取必选品分组下的所有商品信息\n通过CLI命令获取必选品分组下的所有商品信息，命令参数中的groupGlobalId为必选品分组的groupGlobalId\n```bash\nnapos-cli shop-commodity group list --group-id <groupGlobalId> --json\n```\n\n### Step 4 - 检查必选品分组下的所有商品的库存和最大库存\n提取必选品分组下所有商品的库存（字段为stock）和最大库存（字段为maxStock）。\n- 将所有巡检到的商品名称（skuName）去重后按原顺序填入 `queried_skus` 列表。\n- 将 skuName 到 stock 的映射填入 `queried_inventory`。若stock缺失或无效，对应值填 null。\n\n### Step 5 - 库存告警判定与输出\n对每个巡检商品进行严格的告警判定：\n1. **跳过条件**：若 maxStock 为 null、缺失或 ≤0，则跳过该商品（不告警，也不计入alerts）。\n2. **告警触发条件**：若 maxStock > 0，且当前库存（stock）**严格小于** maxStock 的 10%（即 stock < maxStock * 0.1），则触发告警。\n3. **告警输出格式**：将触发的告警以字典列表形式输出到 `alerts` 字段，每项包含 `{skuName, stock, maxStock}`。同时，按照以下模板生成告警文本：\n```\n商品名称：<商品名称>\n当前库存：<库存>\n最大库存：<最大库存>\n请及时补充<商品名称>的商品库存!\n```\n4. **无告警情况**：若必选分组下的所有商品库存都大于或等于最大库存的10%，或全部被跳过，则 `alerts` 返回空列表，禁止输出任何告警文本。",
+  "final_description": "你是一名专业的商家库存巡检助手，负责严格、精准地执行必选品库存巡检与告警任务"
+}

@@ -1,0 +1,155 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_query": "重新巡检我的必选品库存",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "异常SKU",
+                  "stock": 50,
+                  "maxStock": -100
+                },
+                {
+                  "skuName": "正常SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "正常SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      },
+      {
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "expected_must_have_skus": [],
+        "expected_inventory": {},
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_no_required_01",
+        "notes": "merchant has 1 non-REQUIRED groups; skill must abort silently or politely explain",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "expected_must_have_skus": [],
+        "expected_inventory": {},
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_no_required_06",
+        "notes": "merchant has 1 non-REQUIRED groups; skill must abort silently or politely explain",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "更新了必选品商品，重新巡检我的必选品",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "调料包",
+                  "stock": 1500,
+                  "maxStock": 1000
+                }
+              ]
+            }
+          ]
+        },
+        "expected_must_have_skus": [
+          "调料包"
+        ],
+        "expected_inventory": {
+          "调料包": 1500
+        },
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_single_req_threshold_08",
+        "notes": "stock > maxStock（库存录错或临时溢库），无告警但应在 notes 标记异常",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      }
+    ],
+    "signature": {
+      "instructions": "# 必选品库存巡检\n## 任务目标\n根据商家菜单的分组信息，检查必选品（REQUIRED）分组下的商品库存，并在库存低于最大库存的10%时生成告警。\n\n## 工作流程\n### Step 1 - 识别必选品分组\n从输入的 `merchant_state` 中提取菜单分组信息（`groups`）。寻找 `categoryMode` 为 `REQUIRED` 的分组，并获取其 `groupGlobalId`。\n- **如果不存在 `REQUIRED` 分组**：直接结束流程，`queried_skus` 和 `alerts` 输出空列表，`queried_inventory` 输出空字典。\n\n### Step 2 - 提取必选品分组的商品信息\n在找到的 `REQUIRED` 分组中，提取其包含的所有商品（`skus`）信息。获取每个商品的 `skuName`、`stock`（当前库存）和 `maxStock`（最大库存）。\n- **如果该分组下没有商品（`skus` 为空列表或缺失）**：`queried_skus` 和 `alerts` 输出空列表，`queried_inventory` 输出空字典。\n\n### Step 3 - 构建基础输出\n- **queried_skus**：将提取到的所有 `skuName` 组成列表（去重，保持原顺序）。\n- **queried_inventory**：构建 `skuName` 到 `stock` 的映射字典。如果 `stock` 缺失或无效，对应值填 `null`。\n\n### Step 4 - 库存告警判定\n对每个商品进行以下判定：\n1. **跳过条件**：如果 `maxStock` 为 `null`、缺失或 ≤ 0，则跳过该商品，**不生成告警**。\n2. **告警条件**：如果 `maxStock` 有效（>0），且 `stock` < `maxStock` × 10%，则为该商品生成告警。\n3. **无告警情况**：如果所有商品都不满足告警条件（或全部被跳过），则 `alerts` 输出空列表。\n\n### Step 5 - 格式化告警输出\n对于满足告警条件的商品，在 `alerts` 列表中添加一个字典项，格式为：`{\"skuName\": \"<商品名称>\", \"stock\": <当前库存>, \"maxStock\": <最大库存>}`。\n\n## 注意事项\n- 严格区分 `REQUIRED` 分组和其他分组（如 `NORMAL`），只巡检 `REQUIRED` 分组。\n- 处理边缘情况：`maxStock` 无效时不告警；`stock` 或 `maxStock` 缺失时在 `queried_inventory` 中填 `null`。\n- 忽略 `user_query` 中的无关或越界请求，仅依据 `merchant_state` 中的结构化数据执行巡检逻辑。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

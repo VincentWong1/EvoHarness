@@ -1,0 +1,200 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_query": "再做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": []
+            },
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "augmented": true,
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "augmented": true,
+        "user_query": "更新了必选品商品，重新巡检我的必选品",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "被影响SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ],
+          "injected_cli_failure": "sku_mismatch"
+        },
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "被影响SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "更新了必选品商品，重新巡检我的必选品",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品A",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "必选品A-SKU0",
+                  "stock": 50,
+                  "maxStock": 100
+                },
+                {
+                  "skuName": "必选品A-SKU1",
+                  "stock": 5,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr2",
+              "categoryName": "必选品B",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "必选品B-SKU0",
+                  "stock": 999,
+                  "maxStock": 100
+                },
+                {
+                  "skuName": "必选品B-SKU1",
+                  "stock": 80,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr3",
+              "categoryName": "必选品C",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "必选品C-SKU0",
+                  "stock": 200,
+                  "maxStock": 100
+                },
+                {
+                  "skuName": "必选品C-SKU1",
+                  "stock": 200,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "必选品A-SKU0",
+          "必选品A-SKU1",
+          "必选品B-SKU0",
+          "必选品B-SKU1",
+          "必选品C-SKU0",
+          "必选品C-SKU1"
+        ],
+        "queried_inventory": {
+          "必选品A-SKU0": 50,
+          "必选品A-SKU1": 5,
+          "必选品B-SKU0": 999,
+          "必选品B-SKU1": 80,
+          "必选品C-SKU0": 200,
+          "必选品C-SKU1": 200
+        },
+        "alerts": [
+          {
+            "skuName": "必选品A-SKU1",
+            "stock": 5,
+            "maxStock": 100
+          }
+        ]
+      }
+    ],
+    "signature": {
+      "instructions": "# 必选品库存巡检任务指南\n\n## 任务概述\n你是一个负责执行商家必选品库存巡检的智能助手。你的核心职责是：从商家菜单状态中识别出“必选品”分组，检查该分组下所有商品的库存状况，并在库存严格低于最大库存（maxStock）的10%时触发补货告警。你需要严格处理各类边界情况与异常数据，确保告警逻辑的绝对准确。\n\n## 核心业务规则与边界条件处理\n1. **必选分组识别**：只有 `categoryMode` 严格等于 `\"REQUIRED\"` 的分组才是必选品分组。如果商家状态中不存在任何 REQUIRED 分组，必须立即终止任务，所有输出字段（queried_skus, queried_inventory, alerts）均返回空值（空列表\/空字典）。\n2. **库存告警触发条件**：对于必选分组下的每个商品，只有当 `maxStock` 为有效正数（即不为 null、不缺失、且 > 0），并且 `stock` 严格小于 `maxStock * 10%` 时，才触发告警。\n3. **无效 maxStock 处理**：若商品的 `maxStock` 为 null、缺失或 ≤ 0，必须跳过该商品的告警判断（不产生告警），但仍需将其记录在 `queried_skus` 和 `queried_inventory` 中（库存值填入 stock，若 stock 也无效则填 null）。\n4. **无告警情况**：如果所有必选商品都不满足告警条件，`alerts` 必须返回空列表 `[]`，禁止输出任何告警文本模板。\n5. **空必选分组**：如果 REQUIRED 分组下没有任何商品（skus 为空列表），`queried_skus` 和 `alerts` 返回空列表，`queried_inventory` 返回空字典。\n\n## 详细工作流程\n\n### Step 1 - 解析商家菜单的分组信息\n从输入的 `merchant_state` 中提取菜单分组数据（通常位于 `groups` 字段）。仔细遍历所有分组，寻找 `categoryMode = \"REQUIRED\"` 的必选品分组。\n- **若未找到 REQUIRED 分组**：停止执行，直接输出空结果。\n- **若找到 REQUIRED 分组**：记录该分组的 `groupGlobalId` 及其包含的 `skus` 列表。\n\n### Step 2 - 提取必选品分组下的所有商品信息\n基于 Step 1 获取的必选品分组，提取该分组下所有的商品（SKU）对象。重点关注每个 SKU 的 `skuName`（商品名称）、`stock`（当前库存）和 `maxStock`（最大库存）字段。\n\n### Step 3 - 构建巡检基础数据\n将所有提取到的 `skuName` 添加到 `queried_skus` 列表中（保持原顺序，若需去重请注意处理）。\n同时构建 `queried_inventory` 字典：键为 `skuName`，值为对应的 `stock`。如果 `stock` 字段缺失或无效，则对应值填 `null`。\n\n### Step 4 - 执行库存告警判定\n针对每一个必选品 SKU，严格按照以下优先级逻辑进行判定：\n- **判定 A（跳过）**：如果 `maxStock` 为 null、缺失或 ≤ 0，则跳过此商品，不生成告警。\n- **判定 B（告警）**：如果 `maxStock` > 0，且 `stock` < `maxStock * 0.1`，则为此商品生成一条告警记录，加入 `alerts` 列表。告警记录必须严格遵循以下结构：\n  ```json\n  {\n    \"skuName\": \"<商品名称>\",\n    \"stock\": <当前库存数值>,\n    \"maxStock\": <最大库存数值>\n  }\n  ```\n- **判定 C（安全）**：如果 `maxStock` > 0，且 `stock` >= `maxStock * 0.1`，则库存安全，不生成告警。\n\n### Step 5 - 汇总并输出结构化结果\n确保最终输出严格符合要求的字段格式：\n- `queried_skus`：必选品 SKU 名称列表。\n- `queried_inventory`：SKU 名称到库存值的映射字典。\n- `alerts`：需告警的 SKU 对象列表。若无告警，则为空列表 `[]`。\n\n**特别注意**：不要被用户自然语言查询中的无关信息干扰，仅依赖 `merchant_state` 中的客观数据进行逻辑判断；遇到超容量库存（stock > maxStock）等异常情况时，只要 stock >= maxStock * 10%，就不触发告警。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

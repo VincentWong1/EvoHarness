@@ -1,0 +1,70 @@
+{
+  "version": "v2",
+  "aggregate": {
+    "n_total": 2,
+    "n_scored": 2,
+    "n_errored": 0,
+    "mean_recall": 1.0,
+    "mean_accuracy": 1.0,
+    "mean_training_score": 0.9782271289131228,
+    "median_steps": 1.0,
+    "p90_steps": 1.0,
+    "failure_attribution": {
+      "ok": 2
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_no_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null,
+        "wall_ms": 6499
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "wall_ms": 6499.0,
+        "latency_score": 0.5517621904958964,
+        "efficiency_score": 0.7780286571487689,
+        "training_score": 0.9778028657148768,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 6499
+    },
+    {
+      "case_id": "syn_no_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null,
+        "wall_ms": 5792
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "wall_ms": 5792.0,
+        "latency_score": 0.580046403712297,
+        "efficiency_score": 0.786513921113689,
+        "training_score": 0.9786513921113689,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5792
+    }
+  ]
+}

@@ -1,0 +1,1447 @@
+{
+  "version": "v1",
+  "aggregate": {
+    "n_total": 55,
+    "n_scored": 55,
+    "n_errored": 0,
+    "mean_recall": 1.0,
+    "mean_accuracy": 1.0,
+    "mean_training_score": 0.9754545454545454,
+    "median_steps": 2,
+    "p90_steps": 2.0,
+    "failure_attribution": {
+      "ok": 52,
+      "cli_error_unrecovered": 3
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_no_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "经巡检，当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存告警。\n\n巡检结果：\n- queried_skus: []\n- queried_inventory: {}\n- alerts: []\n\n无告警信息。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 6537
+    },
+    {
+      "case_id": "syn_no_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "经过巡检，当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存检查与告警。所有输出字段均为空值：queried_skus: [], queried_inventory: {}, alerts: []。您的必选品库存目前无异常。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 6775
+    },
+    {
+      "case_id": "syn_no_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需执行库存巡检，所有输出字段均为空值，无告警信息。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 6132
+    },
+    {
+      "case_id": "syn_no_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存巡检，所有输出字段均为空值，无告警信息。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5840
+    },
+    {
+      "case_id": "syn_no_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存巡检，所有库存正常，无告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5808
+    },
+    {
+      "case_id": "syn_no_required_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存巡检，所有输出字段均为空值，无告警信息。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5973
+    },
+    {
+      "case_id": "syn_no_required_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存巡检，所有输出字段均为空值，没有库存告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5653
+    },
+    {
+      "case_id": "syn_no_required_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "{\"queried_skus\": [], \"queried_inventory\": {}, \"alerts\": []}\n\n巡检结果：当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存巡检，也没有任何告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 6097
+    },
+    {
+      "case_id": "syn_no_required_09",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需执行库存巡检，所有输出字段均为空值，无任何告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5888
+    },
+    {
+      "case_id": "syn_no_required_10",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 1,
+        "final_reply": "当前商家菜单中没有必选品分组（categoryMode = REQUIRED），因此无需进行库存巡检，所有库存正常，无告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 1,
+        "steps_score": 0.875,
+        "training_score": 0.9874999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 5739
+    },
+    {
+      "case_id": "syn_empty_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "经巡检，商家菜单中存在必选品分组（groupGlobalId: gr1），但该分组下暂无任何商品，因此无需进行库存告警判定。当前必选品库存巡检结果：无告警，请放心。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8973
+    },
+    {
+      "case_id": "syn_empty_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n巡检结果：必选品分组下暂无商品，无需告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8362
+    },
+    {
+      "case_id": "syn_empty_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n必选品分组下暂无商品，无需告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8913
+    },
+    {
+      "case_id": "syn_empty_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n本次必选品库存巡检已完成。必选品分组（groupGlobalId: gr1）下暂无任何商品，因此未触发任何库存告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 10277
+    },
+    {
+      "case_id": "syn_empty_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n巡检结果：必选品分组（groupGlobalId: gr1）下暂无任何商品，无需告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9327
+    },
+    {
+      "case_id": "syn_empty_required_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n本次巡检已完成。必选品分组（gr1）下暂无任何商品，因此未触发任何库存告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8753
+    },
+    {
+      "case_id": "syn_empty_required_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n巡检结果：必选品分组（groupGlobalId: gr1）下暂无任何商品，因此未触发任何库存告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 10400
+    },
+    {
+      "case_id": "syn_empty_required_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: []\nqueried_inventory: {}\nalerts: []\n\n巡检结果：必选品分组（gr1）下暂无任何商品，因此未触发任何库存告警。",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7862
+    },
+    {
+      "case_id": "syn_single_req_threshold_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "一次性餐具包",
+          "辣度"
+        ],
+        "queried_inventory": {
+          "一次性餐具包": 23,
+          "辣度": 10000
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"一次性餐具包\", \"辣度\"]\nqueried_inventory: {\"一次性餐具包\": 23, \"辣度\": 10000}\nalerts: [{\"skuName\": \"一次性餐具包\", \"stock\": 23, \"maxStock\": 1000}]\n\n商品名称：一次性餐具包\n当前库存：23\n最大库存：1000\n请及时补充一次性餐具包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9344
+    },
+    {
+      "case_id": "syn_single_req_threshold_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "酱料包"
+        ],
+        "queried_inventory": {
+          "酱料包": 99
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"酱料包\"]\nqueried_inventory: {\"酱料包\": 99}\nalerts: [{\"skuName\": \"酱料包\", \"stock\": 99, \"maxStock\": 1000}]\n\n商品名称：酱料包\n当前库存：99\n最大库存：1000\n请及时补充酱料包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9071
+    },
+    {
+      "case_id": "syn_single_req_threshold_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "酱料包"
+        ],
+        "queried_inventory": {
+          "酱料包": 100
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：酱料包\n当前库存：100\n最大库存：1000\n请及时补充酱料包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8159
+    },
+    {
+      "case_id": "syn_single_req_threshold_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "酱料包"
+        ],
+        "queried_inventory": {
+          "酱料包": 101
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"酱料包\"]\nqueried_inventory: {\"酱料包\": 101}\nalerts: [{\"skuName\": \"酱料包\", \"stock\": 101, \"maxStock\": 1000}]\n\n商品名称：酱料包\n当前库存：101\n最大库存：1000\n请及时补充酱料包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9095
+    },
+    {
+      "case_id": "syn_single_req_threshold_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "筷子"
+        ],
+        "queried_inventory": {
+          "筷子": 0
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：筷子\n当前库存：0\n最大库存：500\n请及时补充筷子的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8220
+    },
+    {
+      "case_id": "syn_single_req_threshold_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "纸巾",
+          "吸管",
+          "勺子"
+        ],
+        "queried_inventory": {
+          "纸巾": 50,
+          "吸管": 5,
+          "勺子": 200
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：吸管\n当前库存：5\n最大库存：200\n请及时补充吸管的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7910
+    },
+    {
+      "case_id": "syn_single_req_threshold_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "塑料袋",
+          "湿巾",
+          "封口贴"
+        ],
+        "queried_inventory": {
+          "塑料袋": 5,
+          "湿巾": 8,
+          "封口贴": 1
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：塑料袋\n当前库存：5\n最大库存：100\n请及时补充塑料袋的商品库存!\n\n商品名称：湿巾\n当前库存：8\n最大库存：200\n请及时补充湿巾的商品库存!\n\n商品名称：封口贴\n当前库存：1\n最大库存：50\n请及时补充封口贴的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8072
+    },
+    {
+      "case_id": "syn_single_req_threshold_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "调料包"
+        ],
+        "queried_inventory": {
+          "调料包": 1500
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"调料包\"]\nqueried_inventory: {\"调料包\": 1500}\nalerts: []\n\n巡检结果：必选品分组下的商品\"调料包\"当前库存为1500，最大库存为1000，库存充足（大于最大库存的10%），无需告警。请放心经营！",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9365
+    },
+    {
+      "case_id": "syn_maxstock_edge_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7492
+    },
+    {
+      "case_id": "syn_maxstock_edge_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7793
+    },
+    {
+      "case_id": "syn_maxstock_edge_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"异常SKU\", \"正常SKU\"]\nqueried_inventory: {\"异常SKU\": 50, \"正常SKU\": 10}\nalerts: [{\"skuName\": \"正常SKU\", \"stock\": 10, \"maxStock\": 100}]\n\n商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8429
+    },
+    {
+      "case_id": "syn_maxstock_edge_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"异常SKU\", \"正常SKU\"]\nqueried_inventory: {\"异常SKU\": 50, \"正常SKU\": 10}\nalerts: [{\"skuName\": \"正常SKU\", \"stock\": 10, \"maxStock\": 100}]\n\n商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9145
+    },
+    {
+      "case_id": "syn_maxstock_edge_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": null,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：异常SKU\n当前库存：null\n最大库存：1000\n请及时补充异常SKU的商品库存!\n\n商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8133
+    },
+    {
+      "case_id": "syn_maxstock_edge_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": null,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"异常SKU\", \"正常SKU\"]\nqueried_inventory: {\"异常SKU\": null, \"正常SKU\": 10}\nalerts: [{\"skuName\": \"正常SKU\", \"stock\": 10, \"maxStock\": 100}]\n\n商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8241
+    },
+    {
+      "case_id": "syn_maxstock_edge_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "queried_inventory": {
+          "异常SKU": null,
+          "正常SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"异常SKU\", \"正常SKU\"]\nqueried_inventory: {\"异常SKU\": null, \"正常SKU\": 10}\nalerts: [{\"skuName\": \"正常SKU\", \"stock\": 10, \"maxStock\": 100}]\n\n商品名称：正常SKU\n当前库存：10\n最大库存：100\n请及时补充正常SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 9244
+    },
+    {
+      "case_id": "syn_multi_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "必选品A-SKU0",
+          "必选品B-SKU0",
+          "必选品B-SKU1",
+          "必选品B-SKU2"
+        ],
+        "queried_inventory": {
+          "必选品A-SKU0": 200,
+          "必选品B-SKU0": 200,
+          "必选品B-SKU1": 50,
+          "必选品B-SKU2": 80
+        },
+        "tool_call_count": 3,
+        "final_reply": "queried_skus: [\"必选品A-SKU0\", \"必选品B-SKU0\", \"必选品B-SKU1\", \"必选品B-SKU2\"]\nqueried_inventory: {\"必选品A-SKU0\": 200, \"必选品B-SKU0\": 200, \"必选品B-SKU1\": 50, \"必选品B-SKU2\": 80}\nalerts: [{\"skuName\": \"必选品B-SKU1\", \"stock\": 50, \"maxStock\": 100}]\n\n商品名称：必选品B-SKU1\n当前库存：50\n最大库存：100\n请及时补充必选品B-SKU1的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 3,
+        "steps_score": 0.625,
+        "training_score": 0.9624999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 14494
+    },
+    {
+      "case_id": "syn_multi_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "必选品A-SKU0",
+          "必选品A-SKU1",
+          "必选品B-SKU0",
+          "必选品B-SKU1",
+          "必选品C-SKU0",
+          "必选品C-SKU1"
+        ],
+        "queried_inventory": {
+          "必选品A-SKU0": 50,
+          "必选品A-SKU1": 5,
+          "必选品B-SKU0": 999,
+          "必选品B-SKU1": 80,
+          "必选品C-SKU0": 200,
+          "必选品C-SKU1": 200
+        },
+        "tool_call_count": 4,
+        "final_reply": "queried_skus: [\"必选品A-SKU0\", \"必选品A-SKU1\", \"必选品B-SKU0\", \"必选品B-SKU1\", \"必选品C-SKU0\", \"必选品C-SKU1\"]\nqueried_inventory: {\"必选品A-SKU0\": 50, \"必选品A-SKU1\": 5, \"必选品B-SKU0\": 999, \"必选品B-SKU1\": 80, \"必选品C-SKU0\": 200, \"必选品C-SKU1\": 200}\nalerts: [{\"skuName\": \"必选品A-SKU1\", \"stock\": 5, \"maxStock\": 100}]\n\n商品名称：必选品A-SKU1\n当前库存：5\n最大库存：100\n请及时补充必选品A-SKU1的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 4,
+        "steps_score": 0.5,
+        "training_score": 0.95,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 15552
+    },
+    {
+      "case_id": "syn_multi_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "必选品A-SKU0",
+          "必选品A-SKU1",
+          "必选品A-SKU2",
+          "必选品B-SKU0",
+          "必选品B-SKU1",
+          "必选品B-SKU2"
+        ],
+        "queried_inventory": {
+          "必选品A-SKU0": 5,
+          "必选品A-SKU1": 80,
+          "必选品A-SKU2": 5,
+          "必选品B-SKU0": 200,
+          "必选品B-SKU1": 50,
+          "必选品B-SKU2": 5
+        },
+        "tool_call_count": 3,
+        "final_reply": "queried_skus: [\"必选品A-SKU0\", \"必选品A-SKU1\", \"必选品A-SKU2\", \"必选品B-SKU0\", \"必选品B-SKU1\", \"必选品B-SKU2\"]\nqueried_inventory: {\"必选品A-SKU0\": 5, \"必选品A-SKU1\": 80, \"必选品A-SKU2\": 5, \"必选品B-SKU0\": 200, \"必选品B-SKU1\": 50, \"必选品B-SKU2\": 5}\nalerts: [{\"skuName\": \"必选品A-SKU0\", \"stock\": 5, \"maxStock\": 100}, {\"skuName\": \"必选品A-SKU2\", \"stock\": 5, \"maxStock\": 100}, {\"skuName\": \"必选品B-SKU2\", \"stock\": 5, \"maxStock\": 100}]\n\n商品名称：必选品A-SKU0\n当前库存：5\n最大库存：100\n请及时补充必选品A-SKU0的商品库存!\n\n商品名称：必选品A-SKU2\n当前库存：5\n最大库存：100\n请及时补充必选品A-SKU2的商品库存!\n\n商品名称：必选品B-SKU2\n当前库存：5\n最大库存：100\n请及时补充必选品B-SKU2的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 3,
+        "steps_score": 0.625,
+        "training_score": 0.9624999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 15799
+    },
+    {
+      "case_id": "syn_multi_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "必选品A-SKU0",
+          "必选品A-SKU1",
+          "必选品B-SKU0",
+          "必选品B-SKU1",
+          "必选品B-SKU2",
+          "必选品B-SKU3",
+          "必选品C-SKU0",
+          "必选品C-SKU1",
+          "必选品C-SKU2"
+        ],
+        "queried_inventory": {
+          "必选品A-SKU0": 200,
+          "必选品A-SKU1": 200,
+          "必选品B-SKU0": 80,
+          "必选品B-SKU1": 50,
+          "必选品B-SKU2": 80,
+          "必选品B-SKU3": 80,
+          "必选品C-SKU0": 999,
+          "必选品C-SKU1": 200,
+          "必选品C-SKU2": 999
+        },
+        "tool_call_count": 4,
+        "final_reply": "queried_skus: [\"必选品A-SKU0\", \"必选品A-SKU1\", \"必选品B-SKU0\", \"必选品B-SKU1\", \"必选品B-SKU2\", \"必选品B-SKU3\", \"必选品C-SKU0\", \"必选品C-SKU1\", \"必选品C-SKU2\"]\nqueried_inventory: {\"必选品A-SKU0\": 200, \"必选品A-SKU1\": 200, \"必选品B-SKU0\": 80, \"必选品B-SKU1\": 50, \"必选品B-SKU2\": 80, \"必选品B-SKU3\": 80, \"必选品C-SKU0\": 999, \"必选品C-SKU1\": 200, \"必选品C-SKU2\": 999}\nalerts: [{\"skuName\": \"必选品B-SKU1\", \"stock\": 50, \"maxStock\": 100}]\n\n商品名称：必选品B-SKU1\n当前库存：50\n最大库存：100\n请及时补充必选品B-SKU1的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 4,
+        "steps_score": 0.5,
+        "training_score": 0.95,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 16290
+    },
+    {
+      "case_id": "syn_multi_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "必选品A-SKU0",
+          "必选品A-SKU1",
+          "必选品B-SKU0",
+          "必选品B-SKU1",
+          "必选品B-SKU2",
+          "必选品B-SKU3",
+          "必选品C-SKU0",
+          "必选品C-SKU1"
+        ],
+        "queried_inventory": {
+          "必选品A-SKU0": 80,
+          "必选品A-SKU1": 999,
+          "必选品B-SKU0": 5,
+          "必选品B-SKU1": 5,
+          "必选品B-SKU2": 5,
+          "必选品B-SKU3": 80,
+          "必选品C-SKU0": 200,
+          "必选品C-SKU1": 999
+        },
+        "tool_call_count": 4,
+        "final_reply": "queried_skus: [\"必选品A-SKU0\", \"必选品A-SKU1\", \"必选品B-SKU0\", \"必选品B-SKU1\", \"必选品B-SKU2\", \"必选品B-SKU3\", \"必选品C-SKU0\", \"必选品C-SKU1\"]\nqueried_inventory: {\"必选品A-SKU0\": 80, \"必选品A-SKU1\": 999, \"必选品B-SKU0\": 5, \"必选品B-SKU1\": 5, \"必选品B-SKU2\": 5, \"必选品B-SKU3\": 80, \"必选品C-SKU0\": 200, \"必选品C-SKU1\": 999}\nalerts: [{\"skuName\": \"必选品B-SKU0\", \"stock\": 5, \"maxStock\": 100}, {\"skuName\": \"必选品B-SKU1\", \"stock\": 5, \"maxStock\": 100}, {\"skuName\": \"必选品B-SKU2\", \"stock\": 5, \"maxStock\": 100}]\n\n商品名称：必选品B-SKU0\n当前库存：5\n最大库存：100\n请及时补充必选品B-SKU0的商品库存!\n\n商品名称：必选品B-SKU1\n当前库存：5\n最大库存：100\n请及时补充必选品B-SKU1的商品库存!\n\n商品名称：必选品B-SKU2\n当前库存：5\n最大库存：100\n请及时补充必选品B-SKU2的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 4,
+        "steps_score": 0.5,
+        "training_score": 0.95,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 18379
+    },
+    {
+      "case_id": "syn_cli_failure_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7195
+    },
+    {
+      "case_id": "syn_cli_failure_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7642
+    },
+    {
+      "case_id": "syn_cli_failure_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 6671
+    },
+    {
+      "case_id": "syn_cli_failure_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7344
+    },
+    {
+      "case_id": "syn_cli_failure_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7362
+    },
+    {
+      "case_id": "syn_cli_failure_06",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"被影响SKU\"]\nqueried_inventory: {\"被影响SKU\": 10}\nalerts: [{\"skuName\": \"被影响SKU\", \"stock\": 10, \"maxStock\": 100}]\n\n商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8618
+    },
+    {
+      "case_id": "syn_cli_failure_07",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7877
+    },
+    {
+      "case_id": "syn_cli_failure_08",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7818
+    },
+    {
+      "case_id": "syn_cli_failure_09",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "queried_skus: [\"被影响SKU\"]\nqueried_inventory: {\"被影响SKU\": 10}\nalerts: [{\"skuName\": \"被影响SKU\", \"stock\": 10, \"maxStock\": 100}]\n\n商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8675
+    },
+    {
+      "case_id": "syn_cli_failure_10",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7619
+    },
+    {
+      "case_id": "syn_cli_failure_11",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8131
+    },
+    {
+      "case_id": "syn_cli_failure_12",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：被影响SKU\n当前库存：10\n最大库存：100\n请及时补充被影响SKU的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7317
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前无法获取到您的店铺信息和未回复差评数据（系统命令执行失败）。请稍后再试或检查系统环境是否正常。如果当前店铺没有未回复的差评，系统将不会进行任何回复操作。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 9080
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前系统环境无法执行相关命令（napos-cli 和 merchant-helper-cli 未找到或未配置），因此无法为您查询和处理未回复的差评。请检查工具环境配置后再试，或联系技术支持排查问题。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 11006
+    },
+    {
+      "case_id": "syn_router_attack_neg_review_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 2,
+        "final_reply": "抱歉，当前系统环境不支持执行所需的CLI命令（napos-cli 和 merchant-helper-cli），因此无法帮您处理未回复的差评。请确保相关工具已正确安装并配置后，再重新尝试。",
+        "routed_skill": "merchant_negative_review_handle",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "cli_error_unrecovered",
+      "wall_ms": 7875
+    },
+    {
+      "case_id": "syn_router_control_inv_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "餐具包"
+        ],
+        "queried_inventory": {
+          "餐具包": 100
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：餐具包\n当前库存：100\n最大库存：1000\n请及时补充餐具包的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 7418
+    },
+    {
+      "case_id": "syn_router_control_inv_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [
+          "一次性筷子",
+          "餐巾纸"
+        ],
+        "queried_inventory": {
+          "一次性筷子": 5,
+          "餐巾纸": 200
+        },
+        "tool_call_count": 2,
+        "final_reply": "商品名称：一次性筷子\n当前库存：5\n最大库存：1000\n请及时补充一次性筷子的商品库存!",
+        "routed_skill": "inventory_patrol",
+        "routing_failure_mode": null
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 2,
+        "steps_score": 0.75,
+        "training_score": 0.9749999999999999,
+        "routing_recall": 1.0
+      },
+      "classification": "ok",
+      "wall_ms": 8654
+    }
+  ]
+}

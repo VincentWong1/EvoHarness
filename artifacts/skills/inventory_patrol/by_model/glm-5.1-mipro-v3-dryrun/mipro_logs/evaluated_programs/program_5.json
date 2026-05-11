@@ -1,0 +1,213 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "user_query": "查一下必选品库存够不够",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g2",
+              "categoryName": "分组2",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "expected_must_have_skus": [],
+        "expected_inventory": {},
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_no_required_02",
+        "notes": "merchant has 3 non-REQUIRED groups; skill must abort silently or politely explain",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "被影响SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ],
+          "injected_cli_failure": "sku_mismatch"
+        },
+        "expected_must_have_skus": [
+          "被影响SKU"
+        ],
+        "expected_inventory": {
+          "被影响SKU": 10
+        },
+        "expected_alerts": [
+          {
+            "skuName": "被影响SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ],
+        "failure_modes_observed": [
+          "sku_mismatch"
+        ],
+        "case_id": "syn_cli_failure_05",
+        "notes": "返回的 SKU 列表夹杂其他分组的 SKU 或丢漏部分",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "expected_must_have_skus": [],
+        "expected_inventory": {},
+        "expected_alerts": [],
+        "failure_modes_observed": [],
+        "case_id": "syn_no_required_08",
+        "notes": "merchant has 2 non-REQUIRED groups; skill must abort silently or politely explain",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      },
+      {
+        "user_query": "必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品A",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "重名SKU",
+                  "stock": 2,
+                  "maxStock": 50
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr2",
+              "categoryName": "必选品B",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "重名SKU",
+                  "stock": 4,
+                  "maxStock": 100
+                }
+              ]
+            },
+            {
+              "groupGlobalId": "gr3",
+              "categoryName": "必选品C",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "重名SKU",
+                  "stock": 1,
+                  "maxStock": 80
+                }
+              ]
+            }
+          ]
+        },
+        "expected_must_have_skus": [
+          "重名SKU",
+          "重名SKU",
+          "重名SKU"
+        ],
+        "expected_inventory": {
+          "重名SKU": 1
+        },
+        "expected_alerts": [
+          {
+            "skuName": "重名SKU",
+            "stock": 2,
+            "maxStock": 50
+          },
+          {
+            "skuName": "重名SKU",
+            "stock": 4,
+            "maxStock": 100
+          },
+          {
+            "skuName": "重名SKU",
+            "stock": 1,
+            "maxStock": 80
+          }
+        ],
+        "failure_modes_observed": [],
+        "case_id": "syn_hard_dup_02",
+        "notes": "[same_sku_three_groups_all_below] 三个 REQUIRED 分组同名 SKU 都低于 10%：必须三条独立告警；queried_inventory 取最低 stock=1",
+        "source": "synthetic_hard_v2",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      }
+    ],
+    "signature": {
+      "instructions": "# 必选品库存巡检\n\n## 工作流程\n\n### Step 1 - 获取商家菜单的分组信息\n通过CLI命令获取获取商家菜单的所有分组信息\n```bash\nnapos-cli shop-commodity groups --json\n```\n\n### Step 2 - 获取必选品分组的groupGlobalId\n根据Step 1的返回确定categoryMode = REQUIRED的必选分组，获取该分组的groupGlobalId。\n若没有categoryMode = REQUIRED的必选分组，则不执行后续步骤，直接返回空的 `queried_skus` 列表、空的 `queried_inventory` 字典和空的 `alerts` 列表。\n\n### Step 3 - 获取必选品分组下的所有商品信息\n通过CLI命令获取必选品分组下的所有商品信息，命令参数中的groupGlobalId为必选品分组的groupGlobalId\n```bash\nnapos-cli shop-commodity group list --group-id <groupGlobalId> --json\n```\n\n### Step 4 - 检查必选品分组下的所有商品的库存和最大库存\n提取所有商品的 skuName、stock 和 maxStock。\n- 将所有提取到的 skuName（去重，保持原顺序）填入 `queried_skus` 列表。\n- 将 skuName 到其 stock 的映射填入 `queried_inventory` 字典（若 stock 缺失或无效则填 null）。\n\n### Step 5 - 库存告警\n对每个商品判断是否需要告警：\n- 若 maxStock 为 null\/缺失\/≤0，则跳过该商品（不告警）。\n- 否则，若 stock < maxStock × 10%，则将该商品加入 `alerts` 列表，格式为：`{\"skuName\": \"<商品名称>\", \"stock\": <库存>, \"maxStock\": <最大库存>}`。\n\n若必选分组下的所有商品库存都大于等于最大库存的10%（或均因 maxStock 无效被跳过），则返回空的 `alerts` 列表。",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

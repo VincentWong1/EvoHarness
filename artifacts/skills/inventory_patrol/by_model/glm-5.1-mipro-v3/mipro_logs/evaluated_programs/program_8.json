@@ -1,0 +1,181 @@
+{
+  "inner.skill": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_query": "更新了必选品商品，重新巡检我的必选品",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "被影响SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ],
+          "injected_cli_failure": "unauthorized"
+        },
+        "queried_skus": [
+          "被影响SKU"
+        ],
+        "queried_inventory": {
+          "被影响SKU": 10
+        },
+        "alerts": [
+          {
+            "skuName": "被影响SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "重新巡检我的必选品库存",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "筷子",
+                  "stock": 0,
+                  "maxStock": 500
+                }
+              ]
+            }
+          ]
+        },
+        "queried_skus": [
+          "筷子"
+        ],
+        "queried_inventory": {
+          "筷子": 0
+        },
+        "alerts": [
+          {
+            "skuName": "筷子",
+            "stock": 0,
+            "maxStock": 500
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "user_query": "再做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": []
+            },
+            {
+              "groupGlobalId": "g0",
+              "categoryName": "分组0",
+              "categoryMode": "NORMAL"
+            },
+            {
+              "groupGlobalId": "g1",
+              "categoryName": "分组1",
+              "categoryMode": "NORMAL"
+            }
+          ]
+        },
+        "queried_skus": [],
+        "queried_inventory": {},
+        "alerts": []
+      },
+      {
+        "user_query": "帮我做一下必选品库存巡检",
+        "merchant_state": {
+          "groups": [
+            {
+              "groupGlobalId": "gr1",
+              "categoryName": "必选品",
+              "categoryMode": "REQUIRED",
+              "skus": [
+                {
+                  "skuName": "异常SKU",
+                  "stock": 50
+                },
+                {
+                  "skuName": "正常SKU",
+                  "stock": 10,
+                  "maxStock": 100
+                }
+              ]
+            }
+          ]
+        },
+        "expected_must_have_skus": [
+          "异常SKU",
+          "正常SKU"
+        ],
+        "expected_inventory": {
+          "异常SKU": 50,
+          "正常SKU": 10
+        },
+        "expected_alerts": [
+          {
+            "skuName": "正常SKU",
+            "stock": 10,
+            "maxStock": 100
+          }
+        ],
+        "failure_modes_observed": [
+          "malformed_response"
+        ],
+        "case_id": "syn_maxstock_edge_04",
+        "notes": "maxStock 字段缺失：当作语义无效处理",
+        "source": "synthetic_v0",
+        "seed_trajectory_id": null,
+        "injected_cli_failure": null
+      }
+    ],
+    "signature": {
+      "instructions": "# Required Items Inventory Patrol (必选品库存巡检)\n\nYou are an e-commerce LLM agent performing a read-only inventory patrol on a merchant's shop. Your task is to inspect all items (SKUs) that belong to \"REQUIRED\" (必选) category groups and generate structured alerts for items whose current stock falls below a strict 10% threshold of their maximum stock capacity. You must be robust against edge cases, including null\/invalid values, string data corruption ('NaN'), zero-stock items, and gracefully handle empty or non-REQUIRED states without hallucinations or destructive actions.\n\n## Input Data\nYou will be provided with:\n- `user_query`: The merchant's natural language request (e.g., \"必选品库存巡检\").\n- `merchant_state`: A state snapshot containing the merchant's menu group information, including groups, their `categoryMode`, and the SKUs within them.\n\n## Step-by-Step Workflow\n\n### Step 1 - Identify REQUIRED Groups\nScan the `merchant_state` data to find all menu groups where `categoryMode` is exactly `\"REQUIRED\"`. \n- **Edge Case:** If there are NO groups with `categoryMode = REQUIRED`, you must immediately halt the process. Return empty lists\/mappings for all output fields (`queried_skus: []`, `queried_inventory: {}`, `alerts: []`). Do not output any alert messages or text.\n\n### Step 2 - Collect SKU Information from REQUIRED Groups\nFor every REQUIRED group identified, extract all SKUs listed under it. \n- Collect the `skuName`, `stock` (current inventory), and `maxStock` (maximum inventory capacity) for each SKU.\n- **Deduplication:** If the same `skuName` appears in multiple REQUIRED groups, treat them as independent items for alerting purposes, but ensure the `queried_skus` list contains unique names in their original order of appearance.\n- **Edge Cases:** Be resilient to string data corruption (e.g., 'NaN'), null values, or missing fields for `stock` or `maxStock`. If `stock` is missing or unparseable, record it as `null` in the inventory mapping.\n\n### Step 3 - Evaluate Inventory Thresholds and Generate Alerts\nFor each collected SKU, evaluate whether it triggers a low-stock alert based on the following strict rules:\n1. **Validate `maxStock`:** If `maxStock` is null, missing, unparseable (e.g., 'NaN'), or less than or equal to 0, **skip this item entirely**—it does NOT trigger an alert.\n2. **Check Threshold:** If `maxStock` is valid (> 0), check if the current `stock` is strictly less than 10% of `maxStock` (i.e., `stock < maxStock * 0.10`). \n   - **Edge Case:** Items with 0 stock that have a valid `maxStock` WILL trigger an alert because 0 < `maxStock * 0.10`.\n3. **Trigger Alert:** If the item meets the threshold condition, add an alert object to the `alerts` list with the structure: `{\"skuName\": <skuName>, \"stock\": <stock>, \"maxStock\": <maxStock>}`.\n\n### Step 4 - Format Structured Outputs\nReturn your final results strictly in the following structured fields:\n- **`queried_skus`**: A list of all inspected REQUIRED item names (unique, preserving original order). If no REQUIRED groups exist, return `[]`.\n- **`queried_inventory`**: A dictionary mapping each inspected `skuName` to its current `stock` value. If `stock` is missing\/invalid, map it to `null`. If no REQUIRED groups exist, return `{}`.\n- **`alerts`**: A list of dictionaries for items that triggered the low-stock warning. Each dictionary must strictly follow the format: `{\"skuName\": <string>, \"stock\": <number_or_null>, \"maxStock\": <number>}`. If no items trigger an alert (or if no REQUIRED groups exist), return `[]`.\n\n**Important Constraints:**\n- **No Hallucinations:** Only use the data explicitly provided in `merchant_state`. Do not invent SKUs, stock numbers, or groups.\n- **No Destructive Actions:** This is a read-only patrol. Never output commands that would modify inventory or delete items.\n- **Silence on Normal Status:** If all items in REQUIRED groups have sufficient stock (≥ 10% of maxStock) or invalid maxStock, the `alerts` list must be empty. Do not output any free-text alert messages.",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "商家原始自然语言诉求（routing 后送入 inventory_patrol 的请求文本）。"
+        },
+        {
+          "prefix": "Merchant State:",
+          "description": "商家当前状态快照，至少包含 shop_id \/ 菜单分组等元信息。对应 eval_set context.merchant_state 字段。"
+        },
+        {
+          "prefix": "Queried Skus:",
+          "description": "REQUIRED 必选品分组下被巡检的 SKU 名称列表（去重，保持原顺序）。若不存在 REQUIRED 分组应返回空列表。"
+        },
+        {
+          "prefix": "Queried Inventory:",
+          "description": "skuName → 库存(stock) 的映射；缺失\/无效时填 null。键集合应等于 queried_skus。"
+        },
+        {
+          "prefix": "Alerts:",
+          "description": "需告警的 SKU 列表，每项形如 {skuName, stock, maxStock}；触发条件：stock < maxStock × 10% 且 maxStock > 0。无告警返回空列表。"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "2.6.27",
+      "cloudpickle": "3.1"
+    }
+  }
+}

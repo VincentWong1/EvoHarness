@@ -1,0 +1,97 @@
+{
+  "config": {
+    "n_resamples": 1000,
+    "ci": 0.95,
+    "seed": 42,
+    "hard_gate_recall": 0.98,
+    "hard_gate_accuracy": 0.98
+  },
+  "versions": [
+    {
+      "version": "v0.5",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9754545454545454,
+          "ci_lo": 0.973181818181818,
+          "ci_hi": 0.9774999999999999
+        },
+        "steps": {
+          "point": 1.9636363636363636,
+          "ci_lo": 1.8,
+          "ci_hi": 2.1454545454545455
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 52,
+        "cli_error_unrecovered": 3
+      },
+      "hard_gate_pass": true
+    },
+    {
+      "version": "v1",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9754545454545454,
+          "ci_lo": 0.973181818181818,
+          "ci_hi": 0.9774999999999999
+        },
+        "steps": {
+          "point": 1.9636363636363636,
+          "ci_lo": 1.8,
+          "ci_hi": 2.1454545454545455
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 52,
+        "cli_error_unrecovered": 3
+      },
+      "hard_gate_pass": true
+    }
+  ],
+  "diffs_present": [
+    [
+      "v0.5",
+      "v1"
+    ]
+  ]
+}

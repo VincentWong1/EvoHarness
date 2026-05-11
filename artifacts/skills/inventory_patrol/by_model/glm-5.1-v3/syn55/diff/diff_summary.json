@@ -1,0 +1,222 @@
+{
+  "config": {
+    "n_resamples": 1000,
+    "ci": 0.95,
+    "seed": 42,
+    "hard_gate_recall": 0.98,
+    "hard_gate_accuracy": 0.98
+  },
+  "versions": [
+    {
+      "version": "v0.5",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9754545454545454,
+          "ci_lo": 0.973181818181818,
+          "ci_hi": 0.9774999999999999
+        },
+        "steps": {
+          "point": 1.9636363636363636,
+          "ci_lo": 1.8,
+          "ci_hi": 2.1454545454545455
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 52,
+        "cli_error_unrecovered": 3
+      },
+      "hard_gate_pass": true
+    },
+    {
+      "version": "v1",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9754545454545454,
+          "ci_lo": 0.973181818181818,
+          "ci_hi": 0.9774999999999999
+        },
+        "steps": {
+          "point": 1.9636363636363636,
+          "ci_lo": 1.8,
+          "ci_hi": 2.1454545454545455
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 52,
+        "cli_error_unrecovered": 3
+      },
+      "hard_gate_pass": true
+    },
+    {
+      "version": "v2",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9671221750238498,
+          "ci_lo": 0.9651738679502218,
+          "ci_hi": 0.9689240705135793
+        },
+        "steps": {
+          "point": 1.9636363636363636,
+          "ci_lo": 1.8,
+          "ci_hi": 2.1454545454545455
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 52,
+        "cli_error_unrecovered": 3
+      },
+      "hard_gate_pass": true
+    },
+    {
+      "version": "v2",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.966218409713401,
+          "ci_lo": 0.9641738815622783,
+          "ci_hi": 0.9681000550605998
+        },
+        "steps": {
+          "point": 1.9636363636363636,
+          "ci_lo": 1.8,
+          "ci_hi": 2.1454545454545455
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 52,
+        "cli_error_unrecovered": 3
+      },
+      "hard_gate_pass": true
+    },
+    {
+      "version": "v3",
+      "skill_path": "",
+      "model": "",
+      "n_total": 55,
+      "n_scored": 55,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 0.9818181818181818,
+          "ci_lo": 0.9454545454545454,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 0.9818181818181818,
+          "ci_lo": 0.9454545454545454,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9487643683495945,
+          "ci_lo": 0.9151586385786188,
+          "ci_hi": 0.9662621620209438
+        },
+        "steps": {
+          "point": 1.9272727272727272,
+          "ci_lo": 1.7454545454545454,
+          "ci_hi": 2.109090909090909
+        },
+        "routing_recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 51,
+        "cli_error_unrecovered": 3,
+        "recall_miss": 1
+      },
+      "hard_gate_pass": true
+    }
+  ],
+  "diffs_present": [
+    [
+      "v0.5",
+      "v1"
+    ],
+    [
+      "v2.1",
+      "v3"
+    ]
+  ]
+}

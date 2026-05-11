@@ -1,0 +1,145 @@
+{
+  "config": {
+    "n_resamples": 1000,
+    "ci": 0.95,
+    "seed": 42,
+    "hard_gate_recall": 0.98,
+    "hard_gate_accuracy": 0.98
+  },
+  "versions": [
+    {
+      "version": "v0.5",
+      "skill_path": "",
+      "model": "",
+      "n_total": 18,
+      "n_scored": 18,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 0.9444444444444444,
+          "ci_lo": 0.8333333333333334,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9462749917701928,
+          "ci_lo": 0.9097012552296884,
+          "ci_hi": 0.9677600540009796
+        },
+        "steps": {
+          "point": 2.4444444444444446,
+          "ci_lo": 1.9444444444444444,
+          "ci_hi": 3.0555555555555554
+        },
+        "routing_recall": {
+          "point": 0.9444444444444444,
+          "ci_lo": 0.8333333333333334,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 16,
+        "accuracy_miss": 1,
+        "routing_wrong_skill": 1
+      },
+      "hard_gate_pass": false
+    },
+    {
+      "version": "v1",
+      "skill_path": "",
+      "model": "",
+      "n_total": 18,
+      "n_scored": 18,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 0.9444444444444444,
+          "ci_lo": 0.8333333333333334,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9447325395386473,
+          "ci_lo": 0.9079025650226238,
+          "ci_hi": 0.9663030860432519
+        },
+        "steps": {
+          "point": 2.4444444444444446,
+          "ci_lo": 1.9444444444444444,
+          "ci_hi": 3.0555555555555554
+        },
+        "routing_recall": {
+          "point": 0.9444444444444444,
+          "ci_lo": 0.8333333333333334,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 16,
+        "accuracy_miss": 1,
+        "routing_wrong_skill": 1
+      },
+      "hard_gate_pass": false
+    },
+    {
+      "version": "v2",
+      "skill_path": "",
+      "model": "",
+      "n_total": 18,
+      "n_scored": 18,
+      "n_errored": 0,
+      "metrics": {
+        "recall": {
+          "point": 0.9814814814814815,
+          "ci_lo": 0.9444444444444444,
+          "ci_hi": 1.0
+        },
+        "accuracy": {
+          "point": 0.9444444444444444,
+          "ci_lo": 0.8333333333333334,
+          "ci_hi": 1.0
+        },
+        "training_score": {
+          "point": 0.9369316259361562,
+          "ci_lo": 0.8905621864977002,
+          "ci_hi": 0.9674835052627697
+        },
+        "steps": {
+          "point": 2.2222222222222223,
+          "ci_lo": 1.7777777777777777,
+          "ci_hi": 2.7777777777777777
+        },
+        "routing_recall": {
+          "point": 0.9444444444444444,
+          "ci_lo": 0.8333333333333334,
+          "ci_hi": 1.0
+        }
+      },
+      "failure_attribution": {
+        "ok": 15,
+        "accuracy_miss": 1,
+        "partial_success": 1,
+        "routing_wrong_skill": 1
+      },
+      "hard_gate_pass": false
+    }
+  ],
+  "diffs_present": [
+    [
+      "v0.5",
+      "v1"
+    ],
+    [
+      "v1",
+      "v2"
+    ]
+  ]
+}

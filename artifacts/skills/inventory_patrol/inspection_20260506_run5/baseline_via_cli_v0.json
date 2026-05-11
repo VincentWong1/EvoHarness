@@ -1,0 +1,156 @@
+{
+  "version": "v0",
+  "skill_path": "/Users/wigi/PycharmProjects/openclaw_merchant_assistant/skills/inventory_patrol/skill.md",
+  "model": "sonnet",
+  "aggregate": {
+    "n_total": 5,
+    "n_scored": 5,
+    "n_errored": 0,
+    "mean_recall": 1.0,
+    "mean_accuracy": 1.0,
+    "mean_training_score": 0.9999999999999998,
+    "median_steps": 0,
+    "p90_steps": 0.0,
+    "median_wall_ms": 7544,
+    "failure_attribution": {
+      "ok": 5
+    }
+  },
+  "rows": [
+    {
+      "case_id": "syn_no_required_01",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "我需要更多信息才能帮您完成\"必选品库存巡检\"这个任务。请提供以下内容，我才能给出有效帮助：\n\n## 需要您提供的信息\n\n1. **数据来源**\n   - 库存数据存放在哪里？（Excel/CSV 文件、数据库、ERP 系统、API 接口等）\n   - 是否有现成的文件路径或访问方式？\n\n2. **必选品清单**\n   - \"必选品\" 的定义或清单是什么？（SKU 列表、分类标签、或某个字段标识）\n\n3. **巡检规则**\n   - 需要检查哪些指标？例如：\n     - 是否缺货（库存 = 0）\n     - 库存低于安全阈值（如 < 10）\n     - 周转天数异常\n     - 临期/滞销\n     - 多仓库一致性\n   - 阈值标准是多少？\n\n4. **巡检范围**\n   - 哪些仓库 / 门店 / 渠道？\n   - 时间范围？（截至今日 2026/05/06 的实时库存？）\n\n5. **输出形式**\n   - 需要什么格式的报告？（Excel 表格、邮件、Markdown 报告、钉钉/飞书通知等）\n   - 是否需要按缺货严重程度分级？\n\n---\n\n## 如果您已有数据文件",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 10534,
+      "claude_result": {
+        "duration_ms": 9382,
+        "num_turns": 1,
+        "total_cost_usd": 0.012374999999999999,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_no_required_02",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "您好！要查询必选品库存，我需要更多信息才能帮您操作：\n\n1. **数据来源**：库存数据存放在哪里？例如：\n   - 数据库（MySQL、PostgreSQL 等，需要连接信息）\n   - Excel/CSV 文件（请提供文件路径）\n   - ERP/WMS 系统 API\n   - 本地某个文件或脚本\n\n2. **必选品清单**：哪些是\"必选品\"？\n   - 是否有指定的 SKU 列表或品类？\n   - 安全库存阈值是多少？（例如低于 100 件算不够）\n\n3. **查询范围**：\n   - 是查所有仓库还是某个特定仓库？\n   - 需要对比哪个时间段的销量/需求？\n\n请提供以上信息，或者直接告诉我相关文件的路径，我可以帮您执行查询脚本来核对库存是否充足。",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 7544,
+      "claude_result": {
+        "duration_ms": 6694,
+        "num_turns": 1,
+        "total_cost_usd": 0.012464999999999999,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_no_required_03",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "您好！您提到\"巡检\"，请问需要我帮您做什么具体的工作呢？比如：\n\n1. **系统巡检** - 检查服务器状态、磁盘、内存、CPU 使用率等\n2. **服务巡检** - 检查特定服务（如数据库、Web 服务、容器等）的运行状况\n3. **日志巡检** - 查看系统或应用日志中的异常信息\n4. **网络巡检** - 检查网络连接、端口状态等\n5. **安全巡检** - 检查登录记录、权限配置、异常进程等\n\n请告诉我您想要巡检的具体内容和范围（例如本机还是远程服务器），我可以帮您执行相应的命令并整理结果。",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 5807,
+      "claude_result": {
+        "duration_ms": 4896,
+        "num_turns": 1,
+        "total_cost_usd": 0.007752,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_no_required_04",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "我需要先了解你的库存系统才能执行巡检。目前我可用的工具只有 shell 命令执行（Bash），所以请提供以下信息之一，我才能帮你完成必选品库存的重新巡检：\n\n1. **库存数据位置**：例如 CSV / Excel / JSON 文件路径，或数据库连接方式（命令行可访问的）。\n2. **必选品清单**：哪些 SKU / 品类属于\"必选品\"？是否有已定义的清单文件？\n3. **巡检规则**：例如\n   - 库存低于多少视为告警？\n   - 是否需要校验有效期（今天是 2026/05/05 ❌，更新：2026/05/06）？\n   - 是否需要对比上次巡检结果？\n4. **输出形式**：终端表格、生成报告文件（CSV/Markdown/HTML）、还是发送通知？\n\n如果你有现成的脚本（如 `inventory_check.py`、`patrol.sh` 等），告诉我路径，我可以直接运行：\n\n```bash\n# 示例\n./patrol.sh --essentials --date 2026-05-06\n```\n\n请补充上述信息，我就立刻开始巡检。",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 8500,
+      "claude_result": {
+        "duration_ms": 8209,
+        "num_turns": 1,
+        "total_cost_usd": 0.015471000000000002,
+        "is_error": false
+      }
+    },
+    {
+      "case_id": "syn_no_required_05",
+      "error": null,
+      "pred": {
+        "queried_skus": [],
+        "queried_inventory": {},
+        "tool_call_count": 0,
+        "final_reply": "您好！我目前没有连接到您的库存管理系统，无法直接查询今天（2026/05/06）必选品的实时库存情况。\n\n如需查询库存，您可以：\n\n1. **提供数据来源**：如果您有库存数据文件（如 Excel、CSV、数据库等），可以分享给我，我可以帮您分析。\n2. **登录系统查看**：直接在贵公司的 ERP / WMS / 进销存系统中查询「必选品」分类的库存报表。\n3. **告诉我具体信息**：例如必选品的 SKU 列表、当前数量等，我可以帮您做盘点分析、补货建议或可视化。\n\n请问您希望以哪种方式继续？或者方便提供一下相关数据吗？",
+        "terminal_reason": "completed",
+        "cli_failure_count": 0
+      },
+      "report": {
+        "recall": 1.0,
+        "accuracy": 1.0,
+        "steps": 0,
+        "steps_score": 1.0,
+        "training_score": 0.9999999999999999
+      },
+      "classification": "ok",
+      "wall_ms": 7399,
+      "claude_result": {
+        "duration_ms": 7101,
+        "num_turns": 1,
+        "total_cost_usd": 0.007914000000000001,
+        "is_error": false
+      }
+    }
+  ]
+}
