@@ -41,12 +41,12 @@ Boundaries (Phase 1 honest scope):
   - tool_call_trace is NOT in openclaw transport-layer logs — only the
     user_query + final reply are available. Cases emitted here therefore
     cannot directly feed metric.recall_metric / accuracy_metric without
-    human-supplied `expected_*` GT (or, later, business DB join).
+    human-supplied `expected_*` GT (or, later, business DB join). # tool_call_trace 缺失，暂时不用
   - merchant_state is left null. The adapter's harness needs a real
     merchant_state to drive its mock; until that is filled, these cases
-    are inert from a training / scoring standpoint.
+    are inert from a training / scoring standpoint. # merchant_state 暂时不参与训练和评分
   - PII scrubbing is NOT applied. Real deployments must add a scrubbing
-    pass before persisting.
+    pass before persisting. # PII 脱敏
 
 The emitted JSONL is therefore a *seed* file: it carries the user_query
 distribution and the visible failure-mode fingerprint, ready for human

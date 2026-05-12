@@ -140,6 +140,11 @@
   .panel.accent { border-left: 4px solid var(--accent); }
   .panel.success { border-left: 4px solid var(--green); }
   .panel.warn { border-left: 4px solid var(--orange); }
+  .panel.warn-highlight {
+    border-left: 4px solid var(--orange);
+    background: rgba(210, 153, 34, 0.12);
+    border-color: rgba(210, 153, 34, 0.4);
+  }
   .panel.danger { border-left: 4px solid var(--red); }
   .panel.purple { border-left: 4px solid var(--purple); }
   .panel-title {
@@ -387,29 +392,29 @@
 
 <h3>分层结构</h3>
 
-<pre><code>┌────────────────────────────────────────────────────────────────┐
-│                    Entry Point                                  │
-│   scripts/optimize_skill.py  (orchestration + 4 helpers)        │
-└────────────────────────────┬───────────────────────────────────┘
-                             │
-            ┌────────────────┴────────────────┐
-            ▼                                 ▼
-┌──────────────────────┐         ┌──────────────────────┐
-│  Framework (通用)    │         │  Adapter (skill 专用) │
-│  optimizer/          │ ←──────│  adapters/            │
-│  ├─ adapter.py        │ Protocol│  └─ <skill>/         │
-│  ├─ metrics/          │         │     ├─ adapter.py   │
-│  ├─ runners/          │         │     ├─ metric.py    │
-│  ├─ datasets/         │         │     ├─ runner.py    │
-│  ├─ programs/         │         │     ├─ dataset.py   │
-│  └─ skill_package.py  │         │     ├─ program.py   │
-└──────────┬────────────┘         │     └─ expansion_dims.py
-           │                      └──────────────────────┘
-           ▼
-┌──────────────────────────────────────────────────────┐
-│  Harness (LLM 执行层)                                │
-│  harness/agent.py + router/skill_router.py + tools   │
-└──────────────────────────────────────────────────────┘</code></pre>
+<pre><code>┌──────────────────────────────────────────────────────────────┐
+│                        Entry Point                           │
+│     scripts/optimize_skill.py (orchestration + 4 helpers)    │
+└─────────────────────────────┬────────────────────────────────┘
+                              │
+             ┌────────────────┴────────────────┐
+             ▼                                 ▼
+┌──────────────────────────┐      ┌──────────────────────────────┐
+│  Framework (通用)        │      │  Adapter (skill 专用)        │
+│  optimizer/              │      │  adapters/                   │
+│  ├─ adapter.py           │◄─────│  └─ &lt;skill&gt;/                │
+│  ├─ metrics/             │Proto-│     ├─ adapter.py            │
+│  ├─ runners/             │ col  │     ├─ metric.py             │
+│  ├─ datasets/            │      │     ├─ runner.py             │
+│  ├─ programs/            │      │     ├─ dataset.py            │
+│  └─ skill_package.py     │      │     ├─ program.py            │
+└─────────────┬────────────┘      │     └─ expansion_dims.py     │
+              │                   └──────────────────────────────┘
+              ▼
+┌──────────────────────────────────────────────────────────────┐
+│  Harness (LLM 执行层)                                       │
+│  harness/agent.py + router/skill_router.py + tools           │
+└──────────────────────────────────────────────────────────────┘</code></pre>
 
 <h3>关键设计原则</h3>
 
@@ -485,8 +490,8 @@
 
 <div class="panel">
   <div class="kv-grid">
-    <div class="k">Smoke (no MIPRO)</div><div class="v">~30s（仅 wiring + provenance）</div>
-    <div class="k">Smoke (no MIPRO + 完整链路)</div><div class="v">~3-5min（含 baseline 双臂 + diff + cluster + render）</div>
+    <div class="k">Smoke (no MIPRO + skip diff)</div><div class="v">~30s（仅 wiring + provenance）</div>
+    <div class="k">Smoke (no MIPRO)</div><div class="v">~3-5min（跳过 MIPRO 优化，仅跑输入 skill 的 baseline 评估 + diff + cluster + render）</div>
     <div class="k">完整运行 (3 cand × 4 trials)</div><div class="v">~15min（如 D1b 实跑）</div>
     <div class="k">完整运行 (10 cand × 20 trials)</div><div class="v">~30-60min（取决于网络 + 并发）</div>
   </div>
@@ -556,6 +561,18 @@ ADAPTER_REGISTRY: dict[str, SkillAdapter] = {
 
 <p>线上拿到的 openclaw trajectory log 是 <strong>JSON-Lines 格式</strong>，每行一条事件记录，由 <code>webhook → routing → dispatching → reply</code> 多条事件组成一个会话。<code>scripts/ingest_openclaw_trace.py</code> 把它一键转换为 1c 节定义的 JSONL 样本集格式（见参考样例 <code>data/traces/openclaw-2026-04-30.log</code>）。</p>
 
+<h3>日志获取</h3>
+
+<div class="panel accent">
+  <div class="panel-title">线上日志存放位置</div>
+  <p>OpenCLaw 线上日志按天归档在本地 <code>tmp/openclaw/</code> 目录下，直接使用即可：</p>
+  <pre><code>tmp/openclaw/
+├── openclaw-2026-04-21.log
+├── openclaw-2026-04-22.log
+└── openclaw-2026-04-29.log</code></pre>
+  <p>文件命名格式为 <code>openclaw-YYYY-MM-DD.log</code>，每个文件包含对应日期的全量 trajectory 事件记录（JSON-Lines 格式）。</p>
+</div>
+
 <h3>原始 log 结构</h3>
 
 <pre><code>{"0":"[napos] webhook request received: method=POST url=/napos/webhook","_meta":{...},"time":"2026-04-29T23:45:53.153+08:00"}
@@ -593,7 +610,7 @@ ADAPTER_REGISTRY: dict[str, SkillAdapter] = {
     </ul>
   </li>
   <li><strong>分类</strong>：按回复文本启发式打 archetype 标签（<code>empty_reply</code> / <code>no_required</code> / <code>empty_required</code> / <code>single_req_threshold</code> / <code>unclassified</code>），写入 <code>case_id</code></li>
-  <li><strong>发射</strong>：每行 JSONL 含真实 <code>user_query</code> + 占位 GT 字段 + 完整 <code>_ingestion_provenance</code></li>
+  <li><strong>发布</strong>：每行 JSONL 含真实 <code>user_query</code> + 占位 GT 字段 + 完整 <code>_ingestion_provenance</code></li>
 </ol>
 
 <h3>输出行示例</h3>
@@ -628,7 +645,8 @@ ADAPTER_REGISTRY: dict[str, SkillAdapter] = {
 
 <h3>边界与注意事项</h3>
 
-<div class="panel warn">
+<div class="panel warn-highlight">
+  <div class="panel-title">⚠ 使用 ingest 产出前必读</div>
   <ul>
     <li><strong><code>context.merchant_state = null</code></strong> ——  log 不含商家状态。需 join 业务 DB 才能填。在 inventory_patrol 这类需要 mock 商家状态的 skill 中，未填 merchant_state 的 case 无法被 harness 真跑评估</li>
     <li><strong><code>expected_*</code> 字段是空容器</strong> —— log 只有最终回复文本，没有 tool call trace；ground-truth 必须人工标注或脚本从业务库回查（参考行内 <code>_ingestion_provenance.raw_reply</code> 反推 GT）</li>
@@ -998,7 +1016,9 @@ efficiency_score = 0.7 · steps_score + 0.3 · latency_score</code></pre>
     <li><strong>vacuous gold 别当 bug</strong>：<code>no_required</code> 这种 10/55 占比的"什么也别做"case 是必要的负例</li>
     <li><strong>先跑 smoke 再上 MIPRO</strong>：<code>--no-mipro --skip-baseline-diff</code> 30 秒确认 wiring，省掉 15 分钟无效 MIPRO 调试</li>
     <li><strong>provenance 是审计源</strong>：每次跑都看 <code>provenance.json</code> 的 git_sha + input_hash，避免误用旧 artifact</li>
-    <li><strong>合成数据有上限</strong>：单 skill 的合成 ceiling 大约 5 版迭代就会到，超过这点必须接入真 trace（Phase 2）</li>
+    <li style="background: rgba(248, 81, 73, 0.12); border: 1px solid rgba(248, 81, 73, 0.35); border-left: 4px solid var(--red); border-radius: 4px; padding: 10px 14px; margin-top: 4px;">
+      <strong style="color: var(--red);">⚠ 合成数据有上限</strong>：单 skill 的合成 ceiling <strong>大约 5 版迭代就会到</strong>，超过这点必须接入真 trace（Phase 2）
+    </li>
   </ol>
 </div>
 
@@ -1013,7 +1033,7 @@ efficiency_score = 0.7 · steps_score + 0.3 · latency_score</code></pre>
     <li><strong>准备样本集</strong>：转换 raw trace → JSONL（每行 <code>case_id</code> + <code>context</code> + <code>expected_*</code>）</li>
     <li><strong>实现 adapter</strong>：复制 <code>adapters/inventory_patrol/</code> 作模板，改 6 个文件</li>
     <li><strong>注册到 ADAPTER_REGISTRY</strong></li>
-    <li><strong>烟雾测试</strong>：<code>--no-mipro --skip-baseline-diff</code></li>
+    <li><strong>冒烟测试</strong>：<code>--no-mipro --skip-baseline-diff</code></li>
     <li><strong>完整运行</strong>：去掉两个 flag，跑 MIPRO + 验证链路</li>
     <li><strong>查 verification_report.html</strong>，决定是否交付</li>
   </ol>
@@ -1070,7 +1090,7 @@ export SDA_LLM__LOCAL=true
     <tr><td><code>optimized_program.json</code></td><td>DSPy program 序列化</td><td>~3KB</td><td>技术调试</td></tr>
     <tr><td><code>baseline_v0.5.json</code></td><td>输入 skill 评估详情</td><td>~50KB</td><td>对标基线</td></tr>
     <tr><td><code>baseline_optimized.json</code></td><td>优化 skill 评估详情</td><td>~50KB</td><td>对标优化</td></tr>
-    <tr><td><code>diff_summary.{md,json}</code></td><td>双臂对比 + bootstrap CI</td><td>~20KB</td><td>快速决策</td></tr>
+    <tr><td><code>diff_summary.{md,json}</code></td><td>前后版本对比 + bootstrap CI</td><td>~20KB</td><td>快速决策</td></tr>
     <tr><td><code>failure_taxonomy.json</code></td><td>(classification × archetype) 聚类</td><td>~5KB</td><td>找重现率高的 bug</td></tr>
     <tr><td><code>verification_report.html</code></td><td>可视化报告<span class="tag blue">主决策文件</span></td><td>~10KB</td><td>**所有人**</td></tr>
     <tr><td><code>provenance.json</code></td><td>运行元数据 (hash + git_sha + config)</td><td>~2KB</td><td>审计 / 复现</td></tr>
