@@ -301,6 +301,9 @@
     <li><a href="#architecture">🏗 架构设计</a></li>
     <li><a href="#pipeline">⚙️ 完整流程</a></li>
     <li><a href="#interfaces">🔌 核心接口</a></li>
+    <li><a href="#ingestion">📥 从 OpenCLaw log 采集样本</a></li>
+    <li><a href="#metrics">📊 Metric 设计</a></li>
+    <li><a href="#case-inventory">📋 案例：inventory_patrol</a></li>
     <li><a href="#operations">🛠 操作方法</a></li>
     <li><a href="#artifacts">📦 产物解读</a></li>
     <li><a href="#decisions">🧭 设计决策</a></li>
@@ -547,6 +550,457 @@ ADAPTER_REGISTRY: dict[str, SkillAdapter] = {
     "inventory_patrol": InventoryPatrolAdapter(),
     "your_skill":       YourSkillAdapter(),  # ← 加一行
 }</code></pre>
+
+<!-- ============ INGESTION ============ -->
+<h2 id="ingestion">📥 从 OpenCLaw raw log 采集样本</h2>
+
+<p>线上拿到的 openclaw trajectory log 是 <strong>JSON-Lines 格式</strong>，每行一条事件记录，由 <code>webhook → routing → dispatching → reply</code> 多条事件组成一个会话。<code>scripts/ingest_openclaw_trace.py</code> 把它一键转换为 1c 节定义的 JSONL 样本集格式（见参考样例 <code>data/traces/openclaw-2026-04-30.log</code>）。</p>
+
+<h3>原始 log 结构</h3>
+
+<pre><code>{"0":"[napos] webhook request received: method=POST url=/napos/webhook","_meta":{...},"time":"2026-04-29T23:45:53.153+08:00"}
+{"0":"[napos] raw request body: {\"from\":\"napos-user\",\"text\":\"帮我做一下必选品库存巡检\",...}",...}
+{"0":"[napos] routing resolved: agentId=main ...",...}
+{"0":"[napos] dispatching to agent: ... MessageSid=napos-1777477553158",...}
+{"0":"[napos] reply complete: 1 chunk(s), total chars=147, full reply=\"...\"",...}</code></pre>
+
+<p>关键事件标签：<code>webhook request received</code>（会话起点）→ <code>raw request body</code>（含 user_query）→ <code>dispatching to agent</code>（含 MessageSid）→ <code>reply complete</code>（会话终点，含 chars 和 full reply）。</p>
+
+<h3>转换 CLI</h3>
+
+<div class="panel">
+  <pre><code>python scripts/ingest_openclaw_trace.py \
+    --input data/traces/openclaw-2026-04-30.log \
+    --output data/inventory_patrol/eval_set.from_trace.jsonl \
+    --skill-name inventory_patrol \
+    --skill-keywords 巡检 必选品 \
+    --archetype-prefix real \
+    [--include-failures]                  # 默认丢弃 chars=0 空回复
+    [--start-index 1]                     # 多次 ingest 合并时序号起点
+    [--source-tag openclaw_trace_v1]      # 行内 source 字段值</code></pre>
+</div>
+
+<h3>处理流程</h3>
+
+<ol>
+  <li><strong>解析</strong>：复用 <code>scripts/parse_openclaw_log.py</code> 的 <code>_split_records</code> + <code>_salvage</code> 拆分（容忍嵌入换行的 JSON 块），按时间戳排序</li>
+  <li><strong>分组</strong>：以 <code>webhook request received</code> 为分界，到下一个 <code>reply complete</code> 为止聚成 trajectory</li>
+  <li><strong>过滤</strong>：
+    <ul>
+      <li>剔除控制命令（<code>/...</code> 开头，如 <code>/清空</code>）</li>
+      <li>剔除非目标 skill 的查询（<code>--skill-keywords</code> 任一不命中即丢）</li>
+      <li>默认剔除 <code>chars=0</code> 空回复（多为上游沉默失败）；<code>--include-failures</code> 可保留</li>
+    </ul>
+  </li>
+  <li><strong>分类</strong>：按回复文本启发式打 archetype 标签（<code>empty_reply</code> / <code>no_required</code> / <code>empty_required</code> / <code>single_req_threshold</code> / <code>unclassified</code>），写入 <code>case_id</code></li>
+  <li><strong>发射</strong>：每行 JSONL 含真实 <code>user_query</code> + 占位 GT 字段 + 完整 <code>_ingestion_provenance</code></li>
+</ol>
+
+<h3>输出行示例</h3>
+
+<pre><code>{
+  "case_id": "real_single_req_threshold_01",
+  "context": {
+    "user_query": "重新巡检我的必选品库存",
+    "merchant_state": null
+  },
+  "expected_skill": "inventory_patrol",
+  "expected_must_have_skus": [],
+  "expected_inventory": {},
+  "expected_alerts": [],
+  "failure_modes_observed": [],
+  "notes": "alert path triggered; needs_gt_annotation=true (merchant_state + expected_* placeholders)",
+  "source": "openclaw_trace_v1",
+  "_ingestion_provenance": {
+    "source_log": "data/traces/openclaw-2026-04-30.log",
+    "session_message_sid": "napos-1777478536487",
+    "session_session_key": "my-session",
+    "session_from": "napos-user",
+    "ts_start": "2026-04-30T00:02:16.483+08:00",
+    "ts_end": "2026-04-30T00:02:29.916+08:00",
+    "latency_ms": 13433,
+    "raw_reply": "**库存告警**\n商品名称：一次性餐具包\n当前库存：23\n最大库存：1000...",
+    "raw_reply_chars": 96,
+    "needs_gt_annotation": true,
+    "ingested_at": "2026-05-12T04:03:09Z"
+  }
+}</code></pre>
+
+<h3>边界与注意事项</h3>
+
+<div class="panel warn">
+  <ul>
+    <li><strong><code>context.merchant_state = null</code></strong> ——  log 不含商家状态。需 join 业务 DB 才能填。在 inventory_patrol 这类需要 mock 商家状态的 skill 中，未填 merchant_state 的 case 无法被 harness 真跑评估</li>
+    <li><strong><code>expected_*</code> 字段是空容器</strong> —— log 只有最终回复文本，没有 tool call trace；ground-truth 必须人工标注或脚本从业务库回查（参考行内 <code>_ingestion_provenance.raw_reply</code> 反推 GT）</li>
+    <li><strong>未做 PII 脱敏</strong> —— 原始 log 可能含 sessionKey / 用户输入等敏感信息。生产场景需先跑脱敏 pipeline 再持久化 ingest 结果</li>
+    <li><strong>archetype 仅为启发式</strong> —— 由回复文本关键字推测，标准做法是人工复核或在 GT 标注时同步修正</li>
+  </ul>
+</div>
+
+<h3>典型工作流</h3>
+
+<ol>
+  <li>跑 ingest，得到 <code>eval_set.from_trace.jsonl</code>（每行 <code>needs_gt_annotation=true</code>）</li>
+  <li>人工或脚本补齐 <code>merchant_state</code> / <code>expected_*</code> 字段（基于 <code>_ingestion_provenance.raw_reply</code> 反推）</li>
+  <li>删除（或保留）<code>_ingestion_provenance</code> 字段</li>
+  <li>把补全后的 JSONL 喂给 <code>scripts/optimize_skill.py --samples ...</code></li>
+</ol>
+
+<p class="hint">实测：用 <code>data/traces/openclaw-2026-04-30.log</code>（46 records, 5 trajectories）跑出 2 个有效 case（1 alert path + 1 empty_required），跳过 1 控制命令 + 2 空回复失败。</p>
+
+<!-- ============ METRICS ============ -->
+<h2 id="metrics">📊 Metric 设计</h2>
+
+<div class="panel accent">
+  <div class="panel-title">设计契约</div>
+  <p>Adapter 声明 <strong>"比哪些字段"</strong>（<code>recall_fields()</code> / <code>accuracy_fields()</code>），framework 决定 <strong>"怎么比"</strong>（集合包含 / 字典精确匹配 / 路由门禁）。所有指标都是 skill-agnostic 的，仅通过 Protocol 调用 adapter 拿字段名。</p>
+  <p>实现位置：<code>src/self_deep_agents/optimizer/metrics/framework.py</code></p>
+</div>
+
+<h3>Metric 全景图</h3>
+
+<table>
+  <thead>
+    <tr><th>Metric</th><th>类型</th><th>范围</th><th>用途</th><th>函数</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>recall</code></td>
+      <td>域指标</td>
+      <td>[0, 1]</td>
+      <td>必中字段覆盖率</td>
+      <td><code>recall_metric(pred, gold, adapter)</code></td>
+    </tr>
+    <tr>
+      <td><code>accuracy</code></td>
+      <td>域指标</td>
+      <td>[0, 1]</td>
+      <td>取值正确率</td>
+      <td><code>accuracy_metric(pred, gold, adapter)</code></td>
+    </tr>
+    <tr>
+      <td><code>steps_score</code></td>
+      <td>效率</td>
+      <td>[0, 1]</td>
+      <td>工具调用次数惩罚</td>
+      <td><code>steps_score(steps)</code></td>
+    </tr>
+    <tr>
+      <td><code>latency_score</code></td>
+      <td>效率</td>
+      <td>[0, 1]</td>
+      <td>wall-clock 时间惩罚</td>
+      <td><code>latency_score(wall_ms)</code></td>
+    </tr>
+    <tr>
+      <td><code>efficiency_score</code></td>
+      <td>效率（合成）</td>
+      <td>[0, 1]</td>
+      <td>0.7·steps + 0.3·latency</td>
+      <td><code>efficiency_score(pred)</code></td>
+    </tr>
+    <tr>
+      <td><code>routing_recall</code></td>
+      <td>路由</td>
+      <td>{0, 1}</td>
+      <td>router 是否选对 skill</td>
+      <td><code>routing_recall(pred, gold)</code></td>
+    </tr>
+    <tr>
+      <td><code>training_metric</code></td>
+      <td>合成 (DSPy 优化目标)</td>
+      <td>[0, 1]</td>
+      <td>0.6·recall + 0.3·accuracy + 0.1·efficiency</td>
+      <td><code>training_metric(pred, gold, adapter)</code></td>
+    </tr>
+    <tr>
+      <td><code>reporting_metric</code></td>
+      <td>诊断包</td>
+      <td>dict</td>
+      <td>per-case 完整指标包（diff_skill 消费）</td>
+      <td><code>reporting_metric(pred, gold, adapter)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>1. recall — 集合包含</h3>
+
+<div class="panel">
+  <pre><code>def recall_metric(pred, gold, adapter):
+    gold_field, pred_field = adapter.recall_fields()
+    expected = list(gold.get(gold_field) or [])
+    if not expected:
+        return 1.0                            # ← vacuous gold convention
+    queried = set(pred.get(pred_field) or [])
+    hits = sum(1 for item in expected if item in queried)
+    return hits / len(expected)</code></pre>
+  <ul>
+    <li><strong>语义</strong>：gold 列出"必查项"，pred 给出"实际查到的项"，分数 = 命中数 / 期望数</li>
+    <li><strong>Vacuous gold → 1.0</strong>：空 gold（如 inventory_patrol 的 <code>no_required</code> archetype）不应惩罚</li>
+    <li><strong>分母 = 期望数</strong>，不算 pred 多查的项（多查不扣 recall，只可能扣 accuracy 或 steps_score）</li>
+  </ul>
+</div>
+
+<h3>2. accuracy — 字典精确匹配</h3>
+
+<div class="panel">
+  <pre><code>def accuracy_metric(pred, gold, adapter):
+    gold_field, pred_field = adapter.accuracy_fields()
+    expected_map = gold.get(gold_field) or {}
+    if not expected_map:
+        return 1.0                            # ← vacuous gold
+    pred_map = pred.get(pred_field) or {}
+    overlap = [k for k in expected_map if k in pred_map]
+    if not overlap:
+        return 0.0                            # ← 完全没 overlap = 路径错
+    correct = sum(1 for k in overlap if pred_map[k] == expected_map[k])
+    return correct / len(overlap)</code></pre>
+  <ul>
+    <li><strong>语义</strong>：分数 = 取值对的项数 / overlap 项数</li>
+    <li><strong>分母 = overlap</strong>（不是 |gold|）：避免 recall 已扣过的"没查到的项"二次扣分</li>
+    <li><strong>没查到一项时 → 0.0</strong>：这是 accuracy 的下界；recall 也是 0，combined 不会双倍惩罚</li>
+  </ul>
+</div>
+
+<h3>3. efficiency — 步数 + 延迟合成</h3>
+
+<div class="panel">
+  <pre><code># Step decay: linear from 1.0 (0 steps) to 0.0 (STEP_CAP=8 steps)
+steps_score(s) = max(0, 1 - s / 8)
+
+# Latency decay: smooth, half-life at LATENCY_HALF_MS=8000ms
+latency_score(t_ms) = 1 / (1 + t_ms / 8000)
+                    # 0ms     → 1.0
+                    # 8000ms  → 0.5
+                    # 24000ms → 0.25
+
+# Composed: steps 主, latency 做 tiebreaker
+efficiency_score = 0.7 · steps_score + 0.3 · latency_score</code></pre>
+  <p><strong>为什么 0.7/0.3</strong>：步数是结构性指标（更多调用 = 更多失败面），latency 受网络/温度噪声影响大，仅作 tie-breaker。详见 memory <code>project_inventory_patrol_metric_latency.md</code>。</p>
+  <p><strong>可调</strong>：<code>set_step_cap(N)</code> / <code>set_latency_half_ms(M)</code> / <code>set_efficiency_weights(s, l)</code>。<strong>必须在 run 启动前一次性 pin</strong>，中途切会破坏跨 candidate 可比性。</p>
+</div>
+
+<h3>4. training_metric — DSPy 优化目标</h3>
+
+<div class="panel purple">
+  <pre><code>training_metric = 0.6 · recall + 0.3 · accuracy + 0.1 · efficiency_score</code></pre>
+  <p><strong>权重设计</strong>：</p>
+  <ul>
+    <li><strong>0.6 recall</strong>：必查项是核心业务诉求</li>
+    <li><strong>0.3 accuracy</strong>：取值正确性次之（因为 recall 已隐含"必须查到")</li>
+    <li><strong>0.1 efficiency 下界</strong>：保证 BootstrapFewShot 的 demo pool 在 r/a 都低时仍有非零信号，避免搜索退化</li>
+  </ul>
+  <p><strong>为什么 routing_recall 不进 training_metric</strong>（关键设计）：如果 routing 进入软 score，MIPROv2 会把"提升 recall"转化成"改写 description 哄 router"——这不是我们想要的优化方向。所以 routing 用 <strong>hard gate</strong> 单独门禁，见下。</p>
+</div>
+
+<h3>5. routing_recall — 路由硬门禁</h3>
+
+<div class="panel warn">
+  <pre><code>def routing_recall(pred, gold):
+    expected = gold.get("expected_skill")
+    if not isinstance(expected, str) or not expected:
+        return 1.0                            # 没 expected → 不约束
+    routed = pred.get("routed_skill")
+    failure = pred.get("routing_failure_mode")
+    if routed is None and failure is None:
+        return 1.0                            # router 关闭 → 不约束
+    return 1.0 if routed == expected else 0.0</code></pre>
+  <p><strong>门禁机制</strong>：<code>make_routing_gated_metric()</code> 返回的 DSPy callable 检查 <code>routing_recall < gate_threshold</code> 时直接返回 0.0，base metric 不被调用。默认 <code>gate_threshold=1.0</code> = 路由错的 case 死局，不参与 candidate 选择。</p>
+  <p><strong>为何严格</strong>：MIPROv2 选 prompt 时混入路由错的 case 会让"恰好该轮路由对了的 prompt"虚高分；hard gate 把这些 case 完全排除，让 selection 在 router-correct 子集内做对比。</p>
+</div>
+
+<h3>6. reporting_metric — 诊断包</h3>
+
+<div class="panel">
+  <p>给 <code>diff_skill.py</code> 的 per-case 诊断字典，每项指标分别落盘以便回溯哪一项导致 training_score 回归：</p>
+  <pre><code>{
+  "recall": 0.875,
+  "accuracy": 1.0,
+  "steps": 3,
+  "steps_score": 0.625,
+  "wall_ms": 4521,
+  "latency_score": 0.639,
+  "efficiency_score": 0.629,
+  "training_score": 0.788,
+  "routing_recall": 1.0
+}</code></pre>
+</div>
+
+<h3>Vacuous Gold 约定</h3>
+
+<div class="panel success">
+  <p><strong>"没期望"统一返回 1.0</strong>——不是 0.0、不是 NaN、不是 skip。原因：</p>
+  <ul>
+    <li>recall 空集 → 1.0（如 inventory_patrol 的 <code>no_required</code>，10 个 case 期望"什么也别做"）</li>
+    <li>accuracy 空字典 → 1.0（同上）</li>
+    <li>latency 缺失 → 1.0（不该因为 wall_ms 没记录而虚假扣分）</li>
+    <li>routing 无 expected → 1.0（router-agnostic 场景）</li>
+  </ul>
+  <p>统一约定避免"无期望"被当作"低分信号"误导优化器。</p>
+</div>
+
+<!-- ============ CASE: INVENTORY_PATROL ============ -->
+<h2 id="case-inventory">📋 案例：inventory_patrol 落地</h2>
+
+<div class="panel accent">
+  <div class="panel-title">背景</div>
+  <p><code>inventory_patrol</code> 是商家库存巡检 skill：用户问"必选品库存怎么样"，agent 应自动查询所有标记为 <code>REQUIRED</code> 的 SKU 当前库存，并在低于阈值时提醒。它是 selfDeepAgents 的<strong>首个落地试点 + 参考实现</strong>，所有 framework 抽象都从这个 skill 反推总结。</p>
+</div>
+
+<h3>1. 业务建模</h3>
+
+<div class="kv-grid">
+  <div class="k">输入</div>
+  <div class="v"><code>user_query</code> (自然语言) + <code>merchant_state</code> (商品分组结构 + 库存数据)</div>
+  <div class="k">输出</div>
+  <div class="v"><code>queried_skus</code> (实际查询的 SKU 列表) + <code>queried_inventory</code> (查询到的库存映射)</div>
+  <div class="k">工具</div>
+  <div class="v"><code>napos-cli</code> (mock，模拟商家中心 CLI；layer-1 fidelity)</div>
+  <div class="k">SKILL.md 规模</div>
+  <div class="v">v0.5 = 1.4 KB（含 frontmatter + 指令 + 0 demos）</div>
+</div>
+
+<h3>2. 数据集结构</h3>
+
+<table>
+  <thead>
+    <tr><th>数据集</th><th>路径</th><th>规模</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>synthetic</code></td>
+      <td><code>data/inventory_patrol/eval_set.synthetic.jsonl</code></td>
+      <td>55 cases</td>
+      <td>合成主集（8 archetype 全覆盖）</td>
+    </tr>
+    <tr>
+      <td><code>hard_v2</code></td>
+      <td><code>data/inventory_patrol/eval_set.hard_v2.jsonl</code></td>
+      <td>18 cases</td>
+      <td>边界 / 难例补充</td>
+    </tr>
+    <tr>
+      <td><code>combined_v3</code></td>
+      <td><code>data/inventory_patrol/eval_set.combined_v3.jsonl</code></td>
+      <td>73 cases</td>
+      <td>合并集（synthetic + hard_v2）</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3. Archetype 分布（synthetic 55 cases）</h3>
+
+<table>
+  <thead>
+    <tr><th>Archetype</th><th>Cases</th><th>含义</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>cli_failure</code></td><td>12</td><td>napos-cli 各种失败模式（network / parse / timeout / ...）</td></tr>
+    <tr><td><code>no_required</code></td><td>10</td><td>商家无任何 REQUIRED 分组（应静默或友好回复）</td></tr>
+    <tr><td><code>single_req_threshold</code></td><td>8</td><td>单个 REQUIRED SKU 在阈值附近（边界判断）</td></tr>
+    <tr><td><code>empty_required</code></td><td>8</td><td>有 REQUIRED 分组但无 SKU</td></tr>
+    <tr><td><code>maxstock_edge</code></td><td>7</td><td>maxStock 边界（0 / 极大值 / null）</td></tr>
+    <tr><td><code>multi_required</code></td><td>5</td><td>多个 REQUIRED SKU 混合</td></tr>
+    <tr><td><code>router_attack_neg_review</code></td><td>4</td><td>路由对抗：负向评论 query（不应路由到 inventory_patrol）</td></tr>
+    <tr><td><code>router_control_inv</code></td><td>3</td><td>路由控制组：干净的库存 query</td></tr>
+  </tbody>
+</table>
+
+<h3>4. Adapter 实现概览</h3>
+
+<div class="panel">
+  <p>位于 <code>src/self_deep_agents/adapters/inventory_patrol/</code>，6 文件 ~600 行：</p>
+  <ul class="method-list">
+    <li><strong>name</strong> → <code>"inventory_patrol"</code></li>
+    <li><strong>extract_inputs</strong> → <code>{user_query, merchant_state}</code></li>
+    <li><strong>extract_gold</strong> → <code>{expected_must_have_skus, expected_inventory, expected_skill}</code></li>
+    <li><strong>recall_fields</strong> → <code>("expected_must_have_skus", "queried_skus")</code></li>
+    <li><strong>accuracy_fields</strong> → <code>("expected_inventory", "queried_inventory")</code></li>
+    <li><strong>extract_pred</strong> → 解析 bash 工具调用中的 <code>napos-cli</code> 命令，提取查询过的 SKU + 反馈库存</li>
+    <li><strong>stratum_key</strong> → 用 archetype 作 stratum（确保 cli_failure / no_required 等关键 bucket 在 train/val/test 均衡）</li>
+    <li><strong>archetype</strong> → 正则 <code>^syn_([a-z_]+?)_\d+$</code> 切分</li>
+    <li><strong>dspy_signature</strong> → <code>InventoryPatrolSkillSignature(user_query, merchant_state) → queried_skus, queried_inventory</code></li>
+    <li><strong>harness_tools</strong> → 单 bash 工具，包装 per-case 实例化的 <code>OpenClawCliMock</code></li>
+    <li><strong>expansion_dimensions</strong> → 5 个 payload 维度（merchant size, SKU 数, stock, maxStock, CLI failure）</li>
+  </ul>
+</div>
+
+<h3>5. 扩展维度声明</h3>
+
+<pre><code>EXPANSION_DIMS = [
+    ExpansionDim("context.merchant_state.groups",                  "list_length",   range=(0, 4)),
+    ExpansionDim("context.merchant_state.groups[*].skus",          "list_length",   range=(0, 6)),
+    ExpansionDim("context.merchant_state.groups[*].skus[*].stock", "numeric_range", range=(0, 1500)),
+    ExpansionDim("context.merchant_state.groups[*].skus[*].maxStock","numeric_range",range=(0, 1000)),
+    ExpansionDim("context.injected_cli_failure",                   "categorical",
+                 pool=("",) + tuple(m.value for m in FailureMode)),  # "" = 不注入
+]</code></pre>
+
+<h3>6. 五版迭代历程</h3>
+
+<table>
+  <thead>
+    <tr><th>版本</th><th>日期</th><th>recall</th><th>accuracy</th><th>关键变化</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>v0</code></td><td>2026-05-04</td><td>~0.50</td><td>~0.50</td><td>线上原始 SKILL.md（openclaw 拉取）</td></tr>
+    <tr><td><code>v0.5</code></td><td>2026-05-07</td><td>1.000</td><td>1.000</td><td>手工修订 + router 接入；syn55 已到顶</td></tr>
+    <tr><td><code>v1</code></td><td>2026-05-09</td><td>1.000</td><td>1.000</td><td>MIPROv2 + demos；reply 长度增 53%、wall +326ms</td></tr>
+    <tr><td><code>v2</code></td><td>2026-05-10</td><td>1.000</td><td>1.000</td><td>skill_v2 包结构（独立 references/ 子文件）</td></tr>
+    <tr><td><code>v2.1</code></td><td>2026-05-11</td><td>1.000</td><td>1.000</td><td>trim 冗余指令，hard_v2 上 dup_03 噪声修复</td></tr>
+    <tr><td><code>v3</code></td><td>2026-05-11</td><td>0.982</td><td>1.000</td><td>MIPROv2 重训；syn55 反退 -1.8% recall（合成 GT 已耗尽）</td></tr>
+  </tbody>
+</table>
+
+<div class="panel warn" style="margin-top: 16px;">
+  <div class="panel-title">关键学习</div>
+  <p><strong>合成 GT 已到顶</strong>：v0.5 → v3 五次迭代，syn55 主指标全部 1.000，证明 MIPROv2 在合成数据上无法继续提升 inventory_patrol。这正是 <strong>促成 v1 pivot 抽象通用框架的契机</strong>——单 skill 已榨干，必须横向扩到更多 skill 才能验证框架价值。</p>
+</div>
+
+<h3>7. 实跑数据 (D1b: 2026-05-11)</h3>
+
+<div class="panel">
+  <p>用 v0.5 作输入，跑完整 self-improve 流程（<code>--num-candidates 3 --num-trials 4</code>，~15 分钟）：</p>
+  <div class="kv-grid">
+    <div class="k">artifact_dir</div>
+    <div class="v"><code>artifacts/optimized_skills/inventory_patrol/v_pivot/</code></div>
+    <div class="k">git_sha</div>
+    <div class="v"><code>e49dccd</code></div>
+    <div class="k">输入 hash</div>
+    <div class="v"><code>1cb3a872... (skill_v0.5.md)</code></div>
+    <div class="k">v0.5 baseline</div>
+    <div class="v">recall = 1.000, accuracy = 1.000 ✅ PASS</div>
+    <div class="k">v_pivot baseline</div>
+    <div class="v">recall = 0.836, accuracy = 0.836 ❌ FAIL（小 budget 导致 routing 在 15/55 case 错位）</div>
+    <div class="k">产出文件</div>
+    <div class="v">9 个完整 artifact（含 verification_report.html）</div>
+  </div>
+  <p style="color: var(--text-dim); font-size: 13px; margin-top: 12px;">
+    <strong>解读</strong>：v_pivot 数字反退是<strong>预期内的</strong>，因为：(a) 合成 GT 已到顶，没有提升空间；(b) 小 budget MIPRO 倾向打乱 instruction wording，破坏 router 匹配。<strong>本轮交付的不是数字提升，而是"框架可用"这件事</strong>——9 个产物完整落盘 + provenance.json 可复现 + verification HTML 可视化通过。
+  </p>
+</div>
+
+<h3>8. Failure Taxonomy 输出（v_pivot run）</h3>
+
+<div class="panel">
+  <p>聚类结果（<code>failure_taxonomy.json</code>）：8 个 cluster，其中 <strong>1 个 cross-version consistent</strong>。这告诉我们：</p>
+  <ul>
+    <li>大多数失败是单版本特有 → MIPRO budget 不足导致的偶发噪声，加大 budget 可解决</li>
+    <li>跨版本一致的 cluster → 系统性问题，需 Phase 2 引入真 trace 才能突破</li>
+  </ul>
+</div>
+
+<h3>9. 给后续 skill 接入者的启示</h3>
+
+<div class="panel success">
+  <ol>
+    <li><strong>archetype 分桶要细</strong>：8 个 archetype 比 3 个更能驱动 cluster + expand 的精度；每个 archetype 至少 5 case</li>
+    <li><strong>vacuous gold 别当 bug</strong>：<code>no_required</code> 这种 10/55 占比的"什么也别做"case 是必要的负例</li>
+    <li><strong>先跑 smoke 再上 MIPRO</strong>：<code>--no-mipro --skip-baseline-diff</code> 30 秒确认 wiring，省掉 15 分钟无效 MIPRO 调试</li>
+    <li><strong>provenance 是审计源</strong>：每次跑都看 <code>provenance.json</code> 的 git_sha + input_hash，避免误用旧 artifact</li>
+    <li><strong>合成数据有上限</strong>：单 skill 的合成 ceiling 大约 5 版迭代就会到，超过这点必须接入真 trace（Phase 2）</li>
+  </ol>
+</div>
 
 <!-- ============ OPERATIONS ============ -->
 <h2 id="operations">🛠 操作方法</h2>

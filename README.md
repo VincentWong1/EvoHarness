@@ -116,19 +116,14 @@ data/<skill_name>/
 **JSONL 行结构**（最小形式）：
 ```json
 {
-  "case_id": "syn_<archetype>_<NN>",
+  "case_id": "<archetype-prefix>_<archetype>_<NN>",
   "context": { "...": "whatever extract_inputs() reads from case['context']" },
   "expected_skill": "<skill_name>",
   "expected_*": "whatever extract_gold() reads"
 }
 ```
 
-**转换步骤**（通常手工或脚本）：
-1. 从 Langfuse / 线上日志导出原始 trace（当前不自动化；Phase 2 功能）
-2. 按 case_id 命名约定 `syn_<archetype>_<NN>` 聚组（同一 failure mode / feature variant 的 case 应共享 archetype 前缀）
-3. 提取 trace 中的 LLM input（用户查询、上下文）→ 映射到 `case['context']` 和其他输入字段
-4. 提取 trace 中的 ground-truth（预期结果、预期库存等）→ 映射到 `case['expected_*']` 字段
-5. 保存为 JSONL，每行一个 case
+`case_id` 命名约定 `<prefix>_<archetype>_<NN>` —— 合成种子用 `syn_*`，真 trace 转换出来用 `real_*`，扩展派生用原种子的 `<seed_id>__exp{idx:04d}`。框架按下划线切分提取 archetype，所以 archetype 名本身不能再含下划线。
 
 **示例**（inventory_patrol）：
 ```json
@@ -136,12 +131,39 @@ data/<skill_name>/
 {"case_id": "syn_stock_edge_01", "context": {"user_query": "最后一件", "merchant_state": {"size": 200, "maxStock": 1}}, "expected_skill": "inventory_patrol", "expected_must_have_skus": ["SKU_B"], "expected_inventory": {"SKU_B": 1}}
 ```
 
-**当前限制**（Phase 2 规划中）：
-- 无自动 Langfuse ingestion（需手工转换或编写导出脚本）
-- 无业务 DB GT join（需手工查对预期结果）
-- 无 PII 脱敏（raw trace 可能含敏感信息，需预处理）
+样本集保存路径约定：`data/<skill_name>/eval_set.<variant>.jsonl`（如 `eval_set.synthetic.jsonl`、`eval_set.from_trace.jsonl`）。
 
-样本集保存路径约定：`data/<skill_name>/eval_set.<variant>.jsonl`（如 `eval_set.synthetic.jsonl`、`eval_set.real_traces.jsonl`）。
+### 1c. 从 OpenCLaw raw trajectory log 一键 ingest 成 JSONL 样本集
+
+线上拿到的 openclaw trajectory log 是 JSON-Lines 格式（每行 `{"0": "<message>", "_meta": {...}, "time": "..."}`，参见 `data/traces/openclaw-2026-04-30.log`），由 webhook → routing → dispatching → reply 多条事件组成一个会话。`scripts/ingest_openclaw_trace.py` 把它直接转换为 1b 的 JSONL 样本集格式（**含 user_query 与 provenance**，但 `merchant_state` / `expected_*` 字段是占位符，需后续 GT 标注）：
+
+```bash
+.venv/bin/python scripts/ingest_openclaw_trace.py \
+    --input data/traces/openclaw-2026-04-30.log \
+    --output data/inventory_patrol/eval_set.from_trace.jsonl \
+    --skill-name inventory_patrol \
+    --skill-keywords 巡检 必选品 \
+    --archetype-prefix real
+```
+
+**关键参数**：
+- `--skill-keywords` —— 用户问句中只要包含任一关键词就算"该 skill 命中"。空列表表示不过滤（除控制命令 `/...` 外全部接受）
+- `--include-failures` —— 默认丢弃 `chars=0` 的空回复 case；加此 flag 会保留它们（标为 `empty_reply` archetype）。空回复多半是上游超时/沉默失败，作为 GT 价值不高但有助于 failure mode 覆盖
+- `--archetype-prefix` —— `case_id` 前缀（建议与合成集 `syn_*` 区分，用 `real_*`）
+- `--start-index` —— 序号起点（多次 ingest 合并时避免冲突）
+
+**输出每行新增 `_ingestion_provenance`** 字段：包含 source_log、session_message_sid、ts_start/end、latency_ms、raw_reply、`needs_gt_annotation: true`。GT 标注完成后建议清掉此字段（或保留作为审计）。
+
+**重要边界**（Phase 2 才会自动化补齐）：
+- **`context.merchant_state` 是 `null`**：openclaw log 不含商家状态，需 join 业务 DB 才能填。在 inventory_patrol 这类需要 mock 商家状态的 skill 中，未填 `merchant_state` 的 case **无法**被 harness 真跑评估
+- **`expected_must_have_skus` / `expected_inventory` 是 `[]` / `{}`**：log 只有最终回复，没有 tool call trace，所以 ground-truth 必须人工标注或脚本从业务库回查
+- **未做 PII 脱敏**：原始 log 可能含 sessionKey / 用户输入等敏感信息。生产场景需先跑脱敏 pipeline 再持久化 ingest 结果
+
+ingest 完成后的典型工作流：
+1. 跑 ingest，得到 `eval_set.from_trace.jsonl`（每行 `needs_gt_annotation=true`）
+2. 人工或脚本补齐 `merchant_state` / `expected_*` 字段（参考 `_ingestion_provenance.raw_reply` 反推 GT）
+3. 删除（或保留）`_ingestion_provenance` 字段
+4. 把补全后的 JSONL 喂给 `scripts/optimize_skill.py --samples ...`
 
 ---
 
@@ -202,7 +224,7 @@ cp -r src/self_deep_agents/adapters/inventory_patrol src/self_deep_agents/adapte
 
 ---
 
-## Step 4：烟雾测试（Wiring 验证）
+## Step 4：冒烟测试（Wiring 验证）
 
 运行无 MIPRO 和无基线对比的轻量验证，快速确认 adapter wiring 正确：
 
@@ -478,8 +500,8 @@ git push
 
 以下功能在 Phase 2 实现，当前工作流仍需手工处理：
 
-1. **Langfuse trace ingestion** — 自动从 Langfuse 导出 trace，解析为样本集 JSONL
-2. **业务 DB GT join + PII 脱敏** — 自动查业务库补全 ground-truth，同时脱敏敏感信息
+1. **Langfuse trace ingestion** — 自动从 Langfuse 导出 trace（当前需手工导出 openclaw raw log 后用 `scripts/ingest_openclaw_trace.py` 转换；Step 1c）
+2. **业务 DB GT join + PII 脱敏** — `ingest_openclaw_trace.py` 把 GT 字段标为占位符，仍需手工/脚本补齐 `merchant_state` 与 `expected_*`，并在持久化前脱敏
 3. **Layer-2 mock fidelity** — 当前 mock 实现（如 OpenClawCliMock）仅模拟 layer-1；layer-2 真实数据库交互需集成
 4. **F3 gate 解耦真 trace replay** — 当前 hard gate 基于合成样本；Phase 2 引入真 trace 重放以验证 gate 准确性
 5. **新 archetype 自动生成** — 当前 `expand_samples.py` 仅扰动已有 archetype 的 payload；新 failure mode 必须来自真 trace，不合成
